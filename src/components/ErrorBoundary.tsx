@@ -22,16 +22,16 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#FBF7F0] text-[#1F1915] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white border border-[#E6DCCB] rounded-xl p-8 space-y-4">
-            <h1 className="font-editorial text-3xl text-[#1F1915]">Something interrupted this page</h1>
-            <p className="text-sm text-[#4F433A] leading-relaxed">
+        <div className="min-h-screen bg-[#F5F6F2] text-[#14261E] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-white border border-[#D4DDD4] rounded-xl p-8 space-y-4">
+            <h1 className="font-editorial text-3xl text-[#14261E]">Something interrupted this page</h1>
+            <p className="text-sm text-[#37443D] leading-relaxed">
               {this.state.errorMessage || 'Please reload to continue exploring KHELSETU.'}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-5 py-2.5 bg-[#C2410C] text-white text-sm font-medium rounded-lg hover:bg-[#9A3412] transition-colors cursor-pointer"
+              className="px-5 py-2.5 bg-[#166534] text-white text-sm font-medium rounded-lg hover:bg-[#14532D] transition-colors cursor-pointer"
             >
               Reload Page
             </button>

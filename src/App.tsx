@@ -52,6 +52,7 @@ import type {
   AthleteProfile,
   GrassrootsStory,
   OpportunityType,
+  PlayerLog,
   SavedItem,
   ShortlistStage,
   Trial,
@@ -97,9 +98,11 @@ function KhelsetuApp() {
   const [firestoreTrials, setFirestoreTrials] = useState<Trial[]>([]);
   const [firestoreAthletes, setFirestoreAthletes] = useState<AthleteProfile[]>([]);
   const [myAthleteProfile, setMyAthleteProfile] = useState<AthleteProfile | null>(null);
+  const [myOwnedAthletes, setMyOwnedAthletes] = useState<AthleteProfile[]>([]);
   const [myApplications, setMyApplications] = useState<TrialApplication[]>([]);
   const [incomingApplications, setIncomingApplications] = useState<TrialApplication[]>([]);
   const [savedItems, setSavedItems] = useState<SavedItem[]>([]);
+  const [playerLogs, setPlayerLogs] = useState<PlayerLog[]>([]);
   const [seeding, setSeeding] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -281,13 +284,20 @@ function KhelsetuApp() {
 
     try {
       const myAthSnap = await getDocs(
-        query(collection(db, 'athletes'), where('ownerId', '==', uid), limit(10)),
+        query(collection(db, 'athletes'), where('ownerId', '==', uid), limit(50)),
       );
-      const nonSample = myAthSnap.docs.find((d) => !(d.data() as AthleteProfile).isSample);
-      const chosen = nonSample || myAthSnap.docs[0];
-      setMyAthleteProfile(
-        chosen ? { id: chosen.id, ...(chosen.data() as Omit<AthleteProfile, 'id'>) } : null,
-      );
+      const owned = myAthSnap.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<AthleteProfile, 'id'>),
+      }));
+      const nonSampleOwned = owned.filter((a) => !a.isSample);
+      setMyOwnedAthletes(nonSampleOwned);
+      const ownPrimary =
+        nonSampleOwned.find((a) => a.id === `ath_${sanitizeIdSegment(uid)}`) ||
+        nonSampleOwned[0] ||
+        owned[0] ||
+        null;
+      setMyAthleteProfile(ownPrimary);
     } catch (err) {
       console.warn('Could not load own athlete profile:', err);
     }
@@ -324,6 +334,17 @@ function KhelsetuApp() {
     } catch (err) {
       console.warn('Could not load saved items:', err);
     }
+
+    try {
+      const logsSnap = await getDocs(
+        query(collection(db, 'playerLogs'), where('ownerId', '==', uid), limit(200)),
+      );
+      setPlayerLogs(
+        logsSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<PlayerLog, 'id'>) })),
+      );
+    } catch (err) {
+      console.warn('Could not load player progress logs:', err);
+    }
   }, [clearPendingProfile, readPendingProfile]);
 
   useEffect(() => {
@@ -338,9 +359,11 @@ function KhelsetuApp() {
       } else {
         setUserAccount(null);
         setMyAthleteProfile(null);
+        setMyOwnedAthletes([]);
         setMyApplications([]);
         setIncomingApplications([]);
         setSavedItems([]);
+        setPlayerLogs([]);
       }
     });
     return unsub;
@@ -632,6 +655,96 @@ function KhelsetuApp() {
       await loadPublicData();
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, path);
+    }
+  };
+
+  const handleSaveManagedPlayer = async (
+    data: Omit<AthleteProfile, 'id' | 'ownerId' | 'isSample' | 'createdAt' | 'updatedAt'>,
+    existingId?: string,
+  ) => {
+    if (!user) throw new Error('Please sign in first.');
+    const playerId =
+      existingId || `ply_${Date.now()}_${sanitizeIdSegment(user.uid).slice(0, 8)}`;
+    const path = `athletes/${playerId}`;
+    try {
+      if (existingId) {
+        await updateDoc(doc(db, 'athletes', playerId), {
+          ...data,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        await setDoc(doc(db, 'athletes', playerId), {
+          ownerId: user.uid,
+          ...data,
+          isSample: false,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      await Promise.all([loadUserData(user.uid), loadPublicData()]);
+      showToast(existingId ? 'Player profile updated.' : 'Player added to your roster.');
+    } catch (err) {
+      handleFirestoreError(err, existingId ? OperationType.UPDATE : OperationType.CREATE, path);
+    }
+  };
+
+  const handleDeleteManagedPlayer = async (athleteId: string) => {
+    if (!user) return;
+    const path = `athletes/${athleteId}`;
+    try {
+      await deleteDoc(doc(db, 'athletes', athleteId));
+      await Promise.all([loadUserData(user.uid), loadPublicData()]);
+      showToast('Player removed from your roster.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to delete player.');
+      handleFirestoreError(err, OperationType.DELETE, path);
+    }
+  };
+
+  const handleAddPlayerLog = async (payload: {
+    athleteId: string;
+    athleteName: string;
+    sport: string;
+    metricName: string;
+    value: number;
+    unit: string;
+    recordedDate: string;
+    notes: string;
+  }) => {
+    if (!user) throw new Error('Please sign in first.');
+    const logId = `log_${Date.now()}_${sanitizeIdSegment(user.uid).slice(0, 8)}`;
+    const path = `playerLogs/${logId}`;
+    try {
+      await setDoc(doc(db, 'playerLogs', logId), {
+        ownerId: user.uid,
+        athleteId: sanitizeIdSegment(payload.athleteId),
+        athleteName: payload.athleteName.slice(0, 120),
+        sport: payload.sport.slice(0, 60),
+        metricName: payload.metricName.slice(0, 80),
+        value: payload.value,
+        unit: payload.unit.slice(0, 24),
+        recordedDate: payload.recordedDate.slice(0, 40),
+        notes: payload.notes.slice(0, 300),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      await loadUserData(user.uid);
+      showToast('Progress log saved.');
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, path);
+    }
+  };
+
+  const handleDeletePlayerLog = async (logId: string) => {
+    if (!user) return;
+    const path = `playerLogs/${logId}`;
+    try {
+      await deleteDoc(doc(db, 'playerLogs', logId));
+      await loadUserData(user.uid);
+      showToast('Progress entry deleted.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to delete progress entry.');
+      handleFirestoreError(err, OperationType.DELETE, path);
     }
   };
 
@@ -970,7 +1083,7 @@ function KhelsetuApp() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBF7F0] text-[#1F1915]">
+    <div className="min-h-screen flex flex-col bg-[#F5F6F2] text-[#14261E]">
       <Navbar
         currentView={currentView}
         onNavigate={navigate}
@@ -981,7 +1094,7 @@ function KhelsetuApp() {
 
       {toast ? (
         <div
-          className="fixed bottom-5 right-5 z-50 max-w-sm bg-[#1F1915] text-white text-xs font-medium px-4 py-3 rounded-lg shadow-lg"
+          className="fixed bottom-5 right-5 z-50 max-w-sm bg-[#14261E] text-white text-xs font-medium px-4 py-3 rounded-lg shadow-lg"
           role="status"
         >
           {toast}
@@ -1082,6 +1195,7 @@ function KhelsetuApp() {
         {currentView === 'athletes' ? (
           <AthletesView
             athletes={allAthletes}
+            academies={allAcademies}
             openTrials={allTrials.filter((t) => t.status === 'Open')}
             recruiterName={userAccount?.displayName || user?.email || 'KHELSETU Scout / Academy Desk'}
             selectedAthlete={selectedAthlete}
@@ -1157,7 +1271,10 @@ function KhelsetuApp() {
               onResendVerification={handleResendVerification}
               onRefreshVerification={handleRefreshVerification}
               allAthletes={allAthletes}
+              allAcademies={allAcademies}
               myAthleteProfile={myAthleteProfile}
+              myOwnedAthletes={myOwnedAthletes}
+              playerLogs={playerLogs}
               myAcademies={myAcademies}
               myTrials={myTrials}
               allOpenTrials={allTrials.filter((t) => t.status === 'Open')}
@@ -1167,6 +1284,10 @@ function KhelsetuApp() {
               onSwitchRole={handleSwitchRole}
               onSignOut={handleSignOut}
               onSaveAthleteProfile={handleSaveAthleteProfile}
+              onSaveManagedPlayer={handleSaveManagedPlayer}
+              onDeleteManagedPlayer={handleDeleteManagedPlayer}
+              onAddPlayerLog={handleAddPlayerLog}
+              onDeletePlayerLog={handleDeletePlayerLog}
               onSaveAcademy={handleSaveAcademy}
               onPublishOpportunity={handlePublishOpportunity}
               onToggleOpportunityStatus={handleToggleOpportunityStatus}
@@ -1215,17 +1336,17 @@ function KhelsetuApp() {
             />
           ) : (
             <div className="max-w-lg mx-auto px-4 py-24 text-center space-y-4">
-              <h1 className="font-editorial text-3xl text-[#1F1915]">
+              <h1 className="font-editorial text-3xl text-[#14261E]">
                 Sign in to open your Dashboard
               </h1>
-              <p className="text-sm text-[#4F433A]">
+              <p className="text-sm text-[#37443D]">
                 Create your athlete profile, shortlist prospects, manage your academy, or post
                 opportunities.
               </p>
               <button
                 type="button"
                 onClick={() => handleOpenAuth('athlete')}
-                className="px-6 py-3 bg-[#C2410C] hover:bg-[#9A3412] text-white text-sm font-medium rounded-lg cursor-pointer"
+                className="px-6 py-3 bg-[#166534] hover:bg-[#14532D] text-white text-sm font-medium rounded-lg cursor-pointer"
               >
                 Continue with Google
               </button>

@@ -41,19 +41,23 @@ export function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FBF7F0]/95 backdrop-blur-sm border-b border-[#E6DCCB]">
+    <header className="sticky top-0 z-40 bg-[#F5F6F2]/95 backdrop-blur-sm border-b border-[#D4DDD4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line editorial wordmark */}
+        {/* Zone 1: Editorial wordmark with subtle saffron dot */}
         <button
           type="button"
           onClick={() => handleNav('home')}
-          className="font-editorial text-2xl font-bold tracking-tight text-[#1F1915] whitespace-nowrap shrink-0 cursor-pointer hover:text-[#9A3412] transition-colors"
+          className="inline-flex items-center gap-2 font-editorial text-2xl font-bold tracking-tight text-[#14261E] whitespace-nowrap shrink-0 cursor-pointer hover:text-[#14532D] transition-colors"
         >
+          <span className="w-2.5 h-2.5 rounded-full bg-[#D97706] shrink-0" aria-hidden="true" />
           KHELSETU
         </button>
 
-        {/* Zone 2: 5 concise single-line text nav links */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4F433A]" aria-label="Primary navigation">
+        {/* Zone 2: Pill-grouped single-line text nav links */}
+        <nav
+          className="hidden md:flex items-center gap-1 p-1 bg-[#EAEFE9]/85 border border-[#D4DDD4] rounded-full text-sm font-medium text-[#37443D]"
+          aria-label="Primary navigation"
+        >
           {NAV_ITEMS.map((item) => {
             const active =
               currentView === item.view ||
@@ -63,10 +67,10 @@ export function Navbar({
                 key={item.view}
                 type="button"
                 onClick={() => handleNav(item.view)}
-                className={`whitespace-nowrap shrink-0 py-1 cursor-pointer transition-colors border-b ${
+                className={`whitespace-nowrap shrink-0 px-4 py-1.5 rounded-full cursor-pointer transition-all ${
                   active
-                    ? 'text-[#9A3412] border-[#C2410C]'
-                    : 'border-transparent hover:text-[#1F1915] hover:border-[#D5C6B0]'
+                    ? 'bg-white text-[#14532D] font-semibold shadow-xs'
+                    : 'hover:text-[#14261E] hover:bg-white/50'
                 }`}
               >
                 {item.label}
@@ -81,10 +85,10 @@ export function Navbar({
             <button
               type="button"
               onClick={() => handleNav('dashboard')}
-              className={`px-5 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-5 py-2 text-sm font-semibold rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currentView === 'dashboard'
-                  ? 'bg-[#C2410C] text-white hover:bg-[#9A3412]'
-                  : 'text-white bg-[#1F1915] hover:bg-[#3A2F27]'
+                  ? 'bg-[#166534] text-white hover:bg-[#14532D]'
+                  : 'text-white bg-[#14261E] hover:bg-[#1E3A2F]'
               }`}
             >
               {dashboardLabel}
@@ -93,7 +97,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="px-5 py-2 text-sm font-medium text-white bg-[#C2410C] rounded-lg hover:bg-[#9A3412] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white bg-[#166534] rounded-full hover:bg-[#14532D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Join Khelsetu
             </button>
@@ -104,7 +108,7 @@ export function Navbar({
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="md:hidden p-2 text-[#1F1915] hover:bg-[#F3ECE0] rounded-lg cursor-pointer"
+          className="md:hidden p-2 text-[#14261E] hover:bg-[#EAEFE9] rounded-lg cursor-pointer"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileOpen}
         >
@@ -114,7 +118,7 @@ export function Navbar({
 
       {/* Mobile menu panel */}
       {mobileOpen ? (
-        <div className="md:hidden border-t border-[#E6DCCB] bg-[#FBF7F0] px-4 py-4 space-y-2">
+        <div className="md:hidden border-t border-[#D4DDD4] bg-[#F5F6F2] px-4 py-4 space-y-2">
           {NAV_ITEMS.map((item) => {
             const active = currentView === item.view;
             return (
@@ -124,21 +128,21 @@ export function Navbar({
                 onClick={() => handleNav(item.view)}
                 className={`block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium cursor-pointer ${
                   active
-                    ? 'bg-[#FFF1E8] text-[#9A3412]'
-                    : 'text-[#4F433A] hover:bg-[#F3ECE0]'
+                    ? 'bg-[#ECFDF3] text-[#14532D]'
+                    : 'text-[#37443D] hover:bg-[#EAEFE9]'
                 }`}
               >
                 {item.label}
               </button>
             );
           })}
-          <div className="pt-2 border-t border-[#E6DCCB]">
+          <div className="pt-2 border-t border-[#D4DDD4]">
             {isSignedIn ? (
               <button
                 type="button"
                 onClick={() => handleNav('dashboard')}
                 className={`w-full py-2.5 text-sm font-medium text-white rounded-lg cursor-pointer ${
-                  currentView === 'dashboard' ? 'bg-[#C2410C]' : 'bg-[#1F1915]'
+                  currentView === 'dashboard' ? 'bg-[#166534]' : 'bg-[#14261E]'
                 }`}
               >
                 Open {dashboardLabel}
@@ -150,7 +154,7 @@ export function Navbar({
                   setMobileOpen(false);
                   onOpenAuth();
                 }}
-                className="w-full py-2.5 text-sm font-medium text-white bg-[#C2410C] rounded-lg cursor-pointer"
+                className="w-full py-2.5 text-sm font-medium text-white bg-[#166534] rounded-lg cursor-pointer"
               >
                 Join Khelsetu
               </button>

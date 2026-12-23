@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Award,
+  BarChart3,
   Bookmark,
   Check,
   Copy,
@@ -13,13 +14,15 @@ import {
   Send,
   ShieldCheck,
 } from 'lucide-react';
-import type { AthleteProfile, Trial } from '../types';
+import type { Academy, AthleteProfile, Trial } from '../types';
 import { AGE_GROUPS, deriveAgeGroup, INDIAN_STATES, SPORTS_LIST } from '../types';
 import { buildAthleteProfileSummary, buildInviteMessage } from '../lib/readiness';
 import { EditorialImage } from './EditorialImage';
+import { DirectoryInsightsCharts } from './CommunityCharts';
 
 interface AthletesViewProps {
   athletes: AthleteProfile[];
+  academies?: Academy[];
   openTrials?: Trial[];
   recruiterName?: string;
   selectedAthlete: AthleteProfile | null;
@@ -43,6 +46,7 @@ function parseCertificateEntry(raw: string): { label: string; url: string | null
 
 export function AthletesView({
   athletes,
+  academies = [],
   openTrials = [],
   recruiterName = 'KHELSETU Scout / Academy Desk',
   selectedAthlete,
@@ -61,6 +65,7 @@ export function AthletesView({
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [inviteTrialId, setInviteTrialId] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [showCharts, setShowCharts] = useState(false);
 
   const publicAthletes = useMemo(
     () => athletes.filter((a) => a.visibility !== 'private'),
@@ -155,7 +160,7 @@ export function AthletesView({
           <button
             type="button"
             onClick={() => onSelectAthlete(null)}
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#4F433A] hover:text-[#9A3412] cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#37443D] hover:text-[#14532D] cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Athlete Directory
@@ -165,7 +170,7 @@ export function AthletesView({
             <button
               type="button"
               onClick={() => void handleCopySummary()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-white border border-[#E6DCCB] hover:border-[#C2410C] text-[#1F1915] rounded-lg cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-white border border-[#D4DDD4] hover:border-[#166534] text-[#14261E] rounded-lg cursor-pointer whitespace-nowrap"
             >
               {copiedSummary ? (
                 <>
@@ -182,7 +187,7 @@ export function AthletesView({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-white border border-[#E6DCCB] hover:border-[#C2410C] text-[#1F1915] rounded-lg cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-white border border-[#D4DDD4] hover:border-[#166534] text-[#14261E] rounded-lg cursor-pointer whitespace-nowrap"
             >
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               Print / PDF Card
@@ -190,7 +195,7 @@ export function AthletesView({
           </div>
         </div>
 
-        <div className="print-card bg-[#FBF7F0] rounded-xl grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="print-card bg-[#F5F6F2] rounded-xl grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5 space-y-4">
             <EditorialImage
               src={selectedAthlete.photoUrl}
@@ -205,74 +210,74 @@ export function AthletesView({
               onClick={() => onToggleSaveAthlete(selectedAthlete)}
               className={`no-print w-full py-3 px-4 rounded-lg text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer border ${
                 isSaved
-                  ? 'bg-[#FFF1E8] border-[#C2410C] text-[#9A3412]'
-                  : 'bg-[#1F1915] border-[#1F1915] text-white hover:bg-[#3A2F27]'
+                  ? 'bg-[#ECFDF3] border-[#166534] text-[#14532D]'
+                  : 'bg-[#14261E] border-[#14261E] text-white hover:bg-[#1E3A2F]'
               }`}
             >
-              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#C2410C]' : ''}`} />
+              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#166534]' : ''}`} />
               {isSaved ? 'Shortlisted (Remove)' : 'Shortlist Athlete'}
             </button>
           </div>
 
           <div className="lg:col-span-7 space-y-6">
-            <div className="space-y-2 border-b border-[#E6DCCB] pb-5">
-              <p className="text-xs text-[#76665A]">
-                <span className="text-[#9A3412] font-medium">{selectedAthlete.sport}</span>
+            <div className="space-y-2 border-b border-[#D4DDD4] pb-5">
+              <p className="text-xs text-[#5D6B63]">
+                <span className="text-[#14532D] font-medium">{selectedAthlete.sport}</span>
                 {selectedAthlete.position ? ` · ${selectedAthlete.position}` : ''}
                 {` · ${ageGroup} (Age ${selectedAthlete.age})`}
                 {selectedAthlete.isSample ? ' · Demo Data' : ' · Member Profile'}
               </p>
-              <h1 className="font-editorial text-4xl text-[#1F1915]">{selectedAthlete.name}</h1>
-              <p className="text-sm text-[#4F433A] flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-[#9A3412]" aria-hidden="true" />
+              <h1 className="font-editorial text-4xl text-[#14261E]">{selectedAthlete.name}</h1>
+              <p className="text-sm text-[#37443D] flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-[#14532D]" aria-hidden="true" />
                 {selectedAthlete.city}, {selectedAthlete.district}, {selectedAthlete.state}
               </p>
             </div>
 
             {selectedAthlete.bio ? (
-              <p className="text-base text-[#362C25] leading-relaxed">{selectedAthlete.bio}</p>
+              <p className="text-base text-[#2B3A32] leading-relaxed">{selectedAthlete.bio}</p>
             ) : null}
 
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-5 border-y border-[#E6DCCB] text-sm">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-5 border-y border-[#D4DDD4] text-sm">
               <div>
-                <dt className="text-xs font-medium uppercase tracking-wider text-[#76665A]">
+                <dt className="text-xs font-medium uppercase tracking-wider text-[#5D6B63]">
                   Personal Best Records
                 </dt>
-                <dd className="font-mono text-sm text-[#9A3412] mt-1 tabular-nums">
+                <dd className="font-mono text-sm text-[#14532D] mt-1 tabular-nums">
                   {selectedAthlete.personalBests || 'Not listed yet'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium uppercase tracking-wider text-[#76665A]">
+                <dt className="text-xs font-medium uppercase tracking-wider text-[#5D6B63]">
                   Position / Event
                 </dt>
-                <dd className="text-[#1F1915] mt-1">
+                <dd className="text-[#14261E] mt-1">
                   {selectedAthlete.position || selectedAthlete.sport}
                 </dd>
               </div>
               <div className="sm:col-span-2">
-                <dt className="text-xs font-medium uppercase tracking-wider text-[#76665A]">
+                <dt className="text-xs font-medium uppercase tracking-wider text-[#5D6B63]">
                   Playing Experience
                 </dt>
-                <dd className="text-[#4F433A] mt-1 leading-relaxed">{selectedAthlete.experience}</dd>
+                <dd className="text-[#37443D] mt-1 leading-relaxed">{selectedAthlete.experience}</dd>
               </div>
               {selectedAthlete.achievements ? (
                 <div className="sm:col-span-2">
-                  <dt className="text-xs font-medium uppercase tracking-wider text-[#76665A] flex items-center gap-1.5">
-                    <Award className="w-3.5 h-3.5 text-[#9A3412]" aria-hidden="true" />
+                  <dt className="text-xs font-medium uppercase tracking-wider text-[#5D6B63] flex items-center gap-1.5">
+                    <Award className="w-3.5 h-3.5 text-[#14532D]" aria-hidden="true" />
                     Achievements
                   </dt>
-                  <dd className="text-[#4F433A] mt-1 leading-relaxed">
+                  <dd className="text-[#37443D] mt-1 leading-relaxed">
                     {selectedAthlete.achievements}
                   </dd>
                 </div>
               ) : null}
               {selectedAthlete.interests ? (
                 <div className="sm:col-span-2">
-                  <dt className="text-xs font-medium uppercase tracking-wider text-[#76665A]">
+                  <dt className="text-xs font-medium uppercase tracking-wider text-[#5D6B63]">
                     Goals &amp; Interests
                   </dt>
-                  <dd className="text-[#4F433A] mt-1 leading-relaxed">
+                  <dd className="text-[#37443D] mt-1 leading-relaxed">
                     {selectedAthlete.interests}
                   </dd>
                 </div>
@@ -280,21 +285,21 @@ export function AthletesView({
             </dl>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-white border border-[#E6DCCB] rounded-xl p-4 space-y-1.5">
-                <p className="text-xs font-semibold text-[#1F1915] flex items-center gap-1.5">
-                  <MessageSquare className="w-3.5 h-3.5 text-[#9A3412]" aria-hidden="true" />
+              <div className="bg-white border border-[#D4DDD4] rounded-xl p-4 space-y-1.5">
+                <p className="text-xs font-semibold text-[#14261E] flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5 text-[#14532D]" aria-hidden="true" />
                   Contact Preference
                 </p>
-                <p className="text-xs text-[#4F433A]">
+                <p className="text-xs text-[#37443D]">
                   {selectedAthlete.contactPreference || 'Coach / Academy Referral Only'}
                 </p>
               </div>
-              <div className="bg-white border border-[#E6DCCB] rounded-xl p-4 space-y-1.5">
-                <p className="text-xs font-semibold text-[#1F1915] flex items-center gap-1.5">
+              <div className="bg-white border border-[#D4DDD4] rounded-xl p-4 space-y-1.5">
+                <p className="text-xs font-semibold text-[#14261E] flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#1E4D3B]" aria-hidden="true" />
                   Safety &amp; Consent
                 </p>
-                <p className="text-xs text-[#4F433A]">
+                <p className="text-xs text-[#37443D]">
                   {selectedAthlete.isMinor
                     ? selectedAthlete.guardianApproved
                       ? 'Minor athlete · Guardian approved for public visibility'
@@ -305,12 +310,12 @@ export function AthletesView({
             </div>
 
             {selectedAthlete.certificateUrls && selectedAthlete.certificateUrls.length > 0 ? (
-              <div className="bg-[#F3ECE0] border border-[#E6DCCB] rounded-xl p-5 space-y-2.5">
-                <p className="text-xs font-semibold text-[#1F1915] flex items-center gap-1.5">
-                  <FileText className="w-4 h-4 text-[#9A3412]" aria-hidden="true" />
+              <div className="bg-[#EAEFE9] border border-[#D4DDD4] rounded-xl p-5 space-y-2.5">
+                <p className="text-xs font-semibold text-[#14261E] flex items-center gap-1.5">
+                  <FileText className="w-4 h-4 text-[#14532D]" aria-hidden="true" />
                   Uploaded Certificates &amp; Merit Records
                 </p>
-                <ul className="space-y-1.5 text-xs text-[#4F433A]">
+                <ul className="space-y-1.5 text-xs text-[#37443D]">
                   {selectedAthlete.certificateUrls.map((cert, i) => {
                     const parsed = parseCertificateEntry(cert);
                     return (
@@ -320,7 +325,7 @@ export function AthletesView({
                             href={parsed.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-[#9A3412] hover:underline font-medium"
+                            className="text-[#14532D] hover:underline font-medium"
                           >
                             {parsed.label}
                           </a>
@@ -336,13 +341,13 @@ export function AthletesView({
 
             {/* Practical Scout / Academy Invite Draft */}
             {selectableTrials.length > 0 ? (
-              <div className="no-print bg-white border border-[#E6DCCB] rounded-xl p-5 space-y-3">
+              <div className="no-print bg-white border border-[#D4DDD4] rounded-xl p-5 space-y-3">
                 <div className="space-y-0.5">
-                  <p className="text-xs font-semibold text-[#1F1915] flex items-center gap-1.5">
-                    <Send className="w-3.5 h-3.5 text-[#9A3412]" aria-hidden="true" />
+                  <p className="text-xs font-semibold text-[#14261E] flex items-center gap-1.5">
+                    <Send className="w-3.5 h-3.5 text-[#14532D]" aria-hidden="true" />
                     Draft Trial Invitation Message
                   </p>
-                  <p className="text-[11px] text-[#76665A]">
+                  <p className="text-[11px] text-[#5D6B63]">
                     Copies a respectful, guardian-aware invite with trial date, venue, and required
                     documents.
                   </p>
@@ -352,7 +357,7 @@ export function AthletesView({
                     value={chosenInviteTrial?.id || ''}
                     onChange={(e) => setInviteTrialId(e.target.value)}
                     aria-label="Choose opportunity to invite athlete to"
-                    className="flex-1 px-3 py-2 text-xs bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg"
+                    className="flex-1 px-3 py-2 text-xs bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg"
                   >
                     {selectableTrials.map((t) => (
                       <option key={t.id} value={t.id}>
@@ -363,7 +368,7 @@ export function AthletesView({
                   <button
                     type="button"
                     onClick={() => void handleCopyInvite()}
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#C2410C] hover:bg-[#9A3412] text-white rounded-lg cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#166534] hover:bg-[#14532D] text-white rounded-lg cursor-pointer whitespace-nowrap"
                   >
                     {copiedInvite ? (
                       <>
@@ -390,46 +395,71 @@ export function AthletesView({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-7">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
-          <p className="text-xs font-medium tracking-wider uppercase text-[#9A3412]">
+          <p className="text-xs font-medium tracking-wider uppercase text-[#14532D]">
             Athlete Discovery &amp; Scouting
           </p>
-          <h1 className="font-editorial text-4xl text-[#1F1915]">Search Grassroots Athletes</h1>
-          <p className="text-sm text-[#4F433A] leading-relaxed">
+          <h1 className="font-editorial text-4xl text-[#14261E]">Search Grassroots Athletes</h1>
+          <p className="text-sm text-[#37443D] leading-relaxed">
             Filter public athlete profiles by name, sport, state, age group, or playing position.
             Open any profile to print a scout card, copy a trial invite, or shortlist talent.
           </p>
         </div>
 
-        <div className="inline-flex items-center p-1 bg-[#F3ECE0] rounded-lg border border-[#E6DCCB] self-start md:self-auto">
-          {(
-            [
-              { id: 'all', label: `All (${publicAthletes.length})` },
-              { id: 'live', label: `Members (${liveCount})` },
-              { id: 'demo', label: `Demo (${demoCount})` },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setSourceFilter(tab.id)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap tabular-nums transition-colors ${
-                sourceFilter === tab.id
-                  ? 'bg-white text-[#1F1915] shadow-xs'
-                  : 'text-[#5F5044] hover:text-[#1F1915]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+          <button
+            type="button"
+            onClick={() => setShowCharts((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border cursor-pointer whitespace-nowrap transition-colors ${
+              showCharts
+                ? 'bg-[#14261E] border-[#14261E] text-white'
+                : 'bg-white border-[#D4DDD4] hover:border-[#166534] text-[#14261E]'
+            }`}
+          >
+            <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+            {showCharts ? 'Hide Graphs' : 'Show Graphs'}
+          </button>
+
+          <div className="inline-flex items-center p-1 bg-[#EAEFE9] rounded-lg border border-[#D4DDD4]">
+            {(
+              [
+                { id: 'all', label: `All (${publicAthletes.length})` },
+                { id: 'live', label: `Members (${liveCount})` },
+                { id: 'demo', label: `Demo (${demoCount})` },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSourceFilter(tab.id)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap tabular-nums transition-colors ${
+                  sourceFilter === tab.id
+                    ? 'bg-white text-[#14261E] shadow-xs'
+                    : 'text-[#4D5C54] hover:text-[#14261E]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
+      {showCharts ? (
+        <div className="bg-[#EAEFE9]/55 border border-[#D4DDD4] rounded-xl p-5 sm:p-6">
+          <DirectoryInsightsCharts
+            academies={academies}
+            trials={openTrials}
+            athletes={publicAthletes}
+          />
+        </div>
+      ) : null}
+
       {/* Rich Search & Filter Bar */}
-      <div className="bg-white border border-[#E6DCCB] rounded-xl p-4 sm:p-5 space-y-3.5">
+      <div className="bg-white border border-[#D4DDD4] rounded-xl p-4 sm:p-5 space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
           <div className="lg:col-span-4 relative">
             <Search
-              className="w-4 h-4 text-[#76665A] absolute left-3.5 top-1/2 -translate-y-1/2"
+              className="w-4 h-4 text-[#5D6B63] absolute left-3.5 top-1/2 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -437,7 +467,7 @@ export function AthletesView({
               value={nameOrCityQuery}
               onChange={(e) => setNameOrCityQuery(e.target.value)}
               placeholder="Name, city, or district..."
-              className="w-full pl-10 pr-3 py-2.5 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full pl-10 pr-3 py-2.5 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             />
           </div>
           <div className="lg:col-span-2">
@@ -445,7 +475,7 @@ export function AthletesView({
               value={sportFilter}
               onChange={(e) => setSportFilter(e.target.value)}
               aria-label="Filter by sport"
-              className="w-full px-3 py-2.5 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full px-3 py-2.5 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             >
               <option value="">All Sports</option>
               {SPORTS_LIST.map((s) => (
@@ -460,7 +490,7 @@ export function AthletesView({
               value={stateFilter}
               onChange={(e) => setStateFilter(e.target.value)}
               aria-label="Filter by state"
-              className="w-full px-3 py-2.5 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full px-3 py-2.5 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             >
               <option value="">All States</option>
               {availableStates.map((st) => (
@@ -475,7 +505,7 @@ export function AthletesView({
               value={ageGroupFilter}
               onChange={(e) => setAgeGroupFilter(e.target.value)}
               aria-label="Filter by age group"
-              className="w-full px-3 py-2.5 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full px-3 py-2.5 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             >
               <option value="">All Age Groups</option>
               {AGE_GROUPS.map((g) => (
@@ -491,13 +521,13 @@ export function AthletesView({
               value={positionQuery}
               onChange={(e) => setPositionQuery(e.target.value)}
               placeholder="Position / event..."
-              className="w-full px-3 py-2.5 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full px-3 py-2.5 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             />
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
-          <label className="inline-flex items-center gap-2 text-[#4F433A] cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-[#37443D] cursor-pointer">
             <input
               type="checkbox"
               checked={guardianVerifiedOnly}
@@ -507,13 +537,13 @@ export function AthletesView({
             Show guardian-approved minors &amp; adult athletes only
           </label>
           <div className="flex items-center gap-4">
-            <span className="text-[#76665A] tabular-nums">
+            <span className="text-[#5D6B63] tabular-nums">
               Showing {filtered.length} public {filtered.length === 1 ? 'profile' : 'profiles'}
             </span>
             <button
               type="button"
               onClick={resetFilters}
-              className="font-medium text-[#9A3412] hover:underline cursor-pointer"
+              className="font-medium text-[#14532D] hover:underline cursor-pointer"
             >
               Reset
             </button>
@@ -522,15 +552,15 @@ export function AthletesView({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-white border border-[#E6DCCB] rounded-xl p-12 text-center space-y-3">
-          <p className="font-editorial text-2xl text-[#1F1915]">No public athlete profiles found</p>
-          <p className="text-sm text-[#76665A]">
+        <div className="bg-white border border-[#D4DDD4] rounded-xl p-12 text-center space-y-3">
+          <p className="font-editorial text-2xl text-[#14261E]">No public athlete profiles found</p>
+          <p className="text-sm text-[#5D6B63]">
             Try clearing your sport, state, age group, city, or position filters.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="px-4 py-2 text-xs font-semibold bg-[#1F1915] text-white rounded-lg cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold bg-[#14261E] text-white rounded-lg cursor-pointer"
           >
             Reset Filters
           </button>
@@ -543,7 +573,7 @@ export function AthletesView({
             return (
               <article
                 key={athlete.id}
-                className="bg-white border border-[#E6DCCB] rounded-xl overflow-hidden flex flex-col"
+                className="bg-white border border-[#D4DDD4] rounded-xl overflow-hidden flex flex-col"
               >
                 <button
                   type="button"
@@ -565,18 +595,18 @@ export function AthletesView({
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs text-[#76665A] truncate">
+                      <p className="text-xs text-[#5D6B63] truncate">
                         {athlete.sport} · {ageGroup}
                         {athlete.isSample ? ' · Demo' : ' · Member'}
                       </p>
                       <button
                         type="button"
                         onClick={() => onToggleSaveAthlete(athlete)}
-                        className="p-1.5 rounded-lg hover:bg-[#F3ECE0] text-[#4F433A] cursor-pointer shrink-0"
+                        className="p-1.5 rounded-lg hover:bg-[#EAEFE9] text-[#37443D] cursor-pointer shrink-0"
                         aria-label={isSaved ? `Remove ${athlete.name} from shortlist` : `Shortlist ${athlete.name}`}
                       >
                         <Bookmark
-                          className={`w-4 h-4 ${isSaved ? 'fill-[#C2410C] text-[#C2410C]' : ''}`}
+                          className={`w-4 h-4 ${isSaved ? 'fill-[#166534] text-[#166534]' : ''}`}
                         />
                       </button>
                     </div>
@@ -588,39 +618,39 @@ export function AthletesView({
                       }}
                       className="text-left group cursor-pointer block"
                     >
-                      <h2 className="font-editorial text-2xl text-[#1F1915] group-hover:text-[#9A3412] transition-colors">
+                      <h2 className="font-editorial text-2xl text-[#14261E] group-hover:text-[#14532D] transition-colors">
                         {athlete.name}
                       </h2>
                     </button>
                     {athlete.position ? (
-                      <p className="text-xs font-medium text-[#4F433A]">{athlete.position}</p>
+                      <p className="text-xs font-medium text-[#37443D]">{athlete.position}</p>
                     ) : null}
-                    <p className="text-xs text-[#4F433A] flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#9A3412] shrink-0" aria-hidden="true" />
+                    <p className="text-xs text-[#37443D] flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#14532D] shrink-0" aria-hidden="true" />
                       {athlete.city}, {athlete.state}
                     </p>
                     {athlete.personalBests ? (
-                      <p className="font-mono text-xs text-[#9A3412] tabular-nums">
+                      <p className="font-mono text-xs text-[#14532D] tabular-nums">
                         PB: {athlete.personalBests}
                       </p>
                     ) : null}
                   </div>
 
-                  <div className="pt-3 border-t border-[#EFE6D8] flex items-center justify-between text-xs">
+                  <div className="pt-3 border-t border-[#E3EAE3] flex items-center justify-between text-xs">
                     <button
                       type="button"
                       onClick={() => {
                         onSelectAthlete(athlete);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="font-semibold text-[#9A3412] hover:underline cursor-pointer"
+                      className="font-semibold text-[#14532D] hover:underline cursor-pointer"
                     >
                       View full profile
                     </button>
                     <button
                       type="button"
                       onClick={() => onToggleSaveAthlete(athlete)}
-                      className="font-medium text-[#4F433A] hover:text-[#1F1915] cursor-pointer"
+                      className="font-medium text-[#37443D] hover:text-[#14261E] cursor-pointer"
                     >
                       {isSaved ? 'Shortlisted' : 'Shortlist'}
                     </button>

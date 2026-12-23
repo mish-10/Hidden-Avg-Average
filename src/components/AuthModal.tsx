@@ -107,25 +107,25 @@ export function AuthModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F1915]/55 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#14261E]/55 backdrop-blur-xs overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="w-full max-w-lg my-auto bg-[#FBF7F0] border border-[#E6DCCB] rounded-xl p-6 sm:p-7 shadow-xl space-y-5">
+      <div className="w-full max-w-lg my-auto bg-[#F5F6F2] border border-[#D4DDD4] rounded-xl p-6 sm:p-7 shadow-xl space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-medium tracking-wider uppercase text-[#9A3412]">
+            <p className="text-xs font-medium tracking-wider uppercase text-[#14532D]">
               Community Access
             </p>
-            <h2 id="auth-modal-title" className="font-editorial text-2xl sm:text-3xl text-[#1F1915]">
+            <h2 id="auth-modal-title" className="font-editorial text-2xl sm:text-3xl text-[#14261E]">
               {mode === 'signup' ? 'Create KHELSETU Account' : 'Sign In to KHELSETU'}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-[#4F433A] hover:bg-[#F3ECE0] rounded-lg cursor-pointer"
+            className="p-2 text-[#37443D] hover:bg-[#EAEFE9] rounded-lg cursor-pointer"
             aria-label="Close sign in dialog"
           >
             <X className="w-5 h-5" />
@@ -134,7 +134,7 @@ export function AuthModal({
 
         {/* Step 1: Select Role */}
         <div className="space-y-2">
-          <p className="text-xs font-medium text-[#4F433A]">1. Choose your workspace role:</p>
+          <p className="text-xs font-medium text-[#37443D]">1. Choose your workspace role:</p>
           <div className="grid grid-cols-1 gap-2">
             {ROLE_OPTIONS.map((option) => {
               const Icon = option.icon;
@@ -146,17 +146,17 @@ export function AuthModal({
                   onClick={() => setSelectedRole(option.role)}
                   className={`w-full text-left px-3.5 py-2.5 rounded-lg border transition-colors cursor-pointer flex items-start gap-3 ${
                     active
-                      ? 'bg-[#FFF1E8] border-[#C2410C] text-[#1F1915]'
-                      : 'bg-white border-[#E6DCCB] text-[#4F433A] hover:border-[#C7B8A2]'
+                      ? 'bg-[#ECFDF3] border-[#166534] text-[#14261E]'
+                      : 'bg-white border-[#D4DDD4] text-[#37443D] hover:border-[#B2C2B2]'
                   }`}
                 >
                   <Icon
-                    className={`w-4 h-4 mt-0.5 shrink-0 ${active ? 'text-[#C2410C]' : 'text-[#76665A]'}`}
+                    className={`w-4 h-4 mt-0.5 shrink-0 ${active ? 'text-[#166534]' : 'text-[#5D6B63]'}`}
                     aria-hidden="true"
                   />
                   <div className="space-y-0.5">
-                    <p className="text-sm font-semibold text-[#1F1915]">{option.title}</p>
-                    <p className="text-xs leading-snug text-[#5F5044]">{option.description}</p>
+                    <p className="text-sm font-semibold text-[#14261E]">{option.title}</p>
+                    <p className="text-xs leading-snug text-[#4D5C54]">{option.description}</p>
                   </div>
                 </button>
               );
@@ -165,14 +165,14 @@ export function AuthModal({
         </div>
 
         {/* Mode toggle */}
-        <div className="grid grid-cols-2 p-1 bg-[#F3ECE0] border border-[#E6DCCB] rounded-lg">
+        <div className="grid grid-cols-2 p-1 bg-[#EAEFE9] border border-[#D4DDD4] rounded-lg">
           <button
             type="button"
             onClick={() => handleModeChange('signin')}
             className={`py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
               mode === 'signin'
-                ? 'bg-white text-[#1F1915] shadow-xs'
-                : 'text-[#5F5044] hover:text-[#1F1915]'
+                ? 'bg-white text-[#14261E] shadow-xs'
+                : 'text-[#4D5C54] hover:text-[#14261E]'
             }`}
           >
             Sign In
@@ -182,8 +182,8 @@ export function AuthModal({
             onClick={() => handleModeChange('signup')}
             className={`py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
               mode === 'signup'
-                ? 'bg-white text-[#1F1915] shadow-xs'
-                : 'text-[#5F5044] hover:text-[#1F1915]'
+                ? 'bg-white text-[#14261E] shadow-xs'
+                : 'text-[#4D5C54] hover:text-[#14261E]'
             }`}
           >
             Create Account
@@ -212,7 +212,7 @@ export function AuthModal({
         <form onSubmit={handleEmailSubmit} className="space-y-3">
           {mode === 'signup' ? (
             <div>
-              <label htmlFor="auth-full-name" className="block text-xs font-medium text-[#1F1915] mb-1">
+              <label htmlFor="auth-full-name" className="block text-xs font-medium text-[#14261E] mb-1">
                 Full Name
               </label>
               <input
@@ -224,13 +224,13 @@ export function AuthModal({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g., Priya Nair or Coach Rajesh Kumar"
-                className="w-full px-3 py-2 text-sm bg-white border border-[#E6DCCB] rounded-lg focus:outline-none focus:border-[#C2410C]"
+                className="w-full px-3 py-2 text-sm bg-white border border-[#D4DDD4] rounded-lg focus:outline-none focus:border-[#166534]"
               />
             </div>
           ) : null}
 
           <div>
-            <label htmlFor="auth-email" className="block text-xs font-medium text-[#1F1915] mb-1">
+            <label htmlFor="auth-email" className="block text-xs font-medium text-[#14261E] mb-1">
               Email Address
             </label>
             <input
@@ -241,13 +241,13 @@ export function AuthModal({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@example.com"
-              className="w-full px-3 py-2 text-sm bg-white border border-[#E6DCCB] rounded-lg focus:outline-none focus:border-[#C2410C]"
+              className="w-full px-3 py-2 text-sm bg-white border border-[#D4DDD4] rounded-lg focus:outline-none focus:border-[#166534]"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label htmlFor="auth-password" className="block text-xs font-medium text-[#1F1915]">
+              <label htmlFor="auth-password" className="block text-xs font-medium text-[#14261E]">
                 Password
               </label>
               {mode === 'signin' ? (
@@ -255,7 +255,7 @@ export function AuthModal({
                   type="button"
                   disabled={loading}
                   onClick={handleForgotClick}
-                  className="text-xs font-medium text-[#9A3412] hover:underline cursor-pointer disabled:opacity-60"
+                  className="text-xs font-medium text-[#14532D] hover:underline cursor-pointer disabled:opacity-60"
                 >
                   Forgot password?
                 </button>
@@ -271,12 +271,12 @@ export function AuthModal({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={mode === 'signup' ? 'At least 6 characters' : 'Enter your password'}
-                className="w-full px-3 py-2 pr-10 text-sm bg-white border border-[#E6DCCB] rounded-lg focus:outline-none focus:border-[#C2410C]"
+                className="w-full px-3 py-2 pr-10 text-sm bg-white border border-[#D4DDD4] rounded-lg focus:outline-none focus:border-[#166534]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#76665A] hover:text-[#1F1915] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#5D6B63] hover:text-[#14261E] cursor-pointer"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -287,7 +287,7 @@ export function AuthModal({
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-5 bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+            className="w-full py-2.5 px-5 bg-[#166534] hover:bg-[#14532D] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
           >
             {loading
               ? 'Please wait...'
@@ -298,10 +298,10 @@ export function AuthModal({
         </form>
 
         {/* Divider */}
-        <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-[#76665A]">
-          <div className="h-px flex-1 bg-[#E6DCCB]" />
+        <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-[#5D6B63]">
+          <div className="h-px flex-1 bg-[#D4DDD4]" />
           <span>or</span>
-          <div className="h-px flex-1 bg-[#E6DCCB]" />
+          <div className="h-px flex-1 bg-[#D4DDD4]" />
         </div>
 
         {/* Google Sign-In */}
@@ -310,11 +310,11 @@ export function AuthModal({
             type="button"
             disabled={loading}
             onClick={() => onGoogleSignIn(selectedRole)}
-            className="w-full py-2.5 px-5 bg-white hover:bg-[#F3ECE0] disabled:opacity-60 border border-[#D4C5AF] text-[#1F1915] text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+            className="w-full py-2.5 px-5 bg-white hover:bg-[#EAEFE9] disabled:opacity-60 border border-[#C0CCC0] text-[#14261E] text-sm font-semibold rounded-lg transition-colors cursor-pointer"
           >
             {loading ? 'Signing in...' : `Continue with Google as ${selectedRoleLabel}`}
           </button>
-          <p className="text-[11px] text-[#76665A] leading-relaxed text-center">
+          <p className="text-[11px] text-[#5D6B63] leading-relaxed text-center">
             Email/Password accounts must verify their email link before saving records to Firestore.
             Athletes under 18 require guardian approval for public profiles.
           </p>

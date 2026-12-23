@@ -47,10 +47,10 @@ interface TrialsViewProps {
 const DOC_CHECK_STORAGE_KEY = 'khelsetu_trial_doc_checks_v1';
 
 const STATUS_STYLE: Record<string, string> = {
-  Applied: 'text-[#1F1915]',
-  'Under Review': 'text-[#9A3412]',
+  Applied: 'text-[#14261E]',
+  'Under Review': 'text-[#14532D]',
   Shortlisted: 'text-[#1E4D3B]',
-  'Not Selected': 'text-[#76665A]',
+  'Not Selected': 'text-[#5D6B63]',
 };
 
 type TrialSort = 'deadline' | 'date' | 'title';
@@ -236,19 +236,19 @@ export function TrialsView({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-7">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
-          <p className="text-xs font-medium tracking-wider uppercase text-[#9A3412]">
+          <p className="text-xs font-medium tracking-wider uppercase text-[#14532D]">
             Sports Opportunities &amp; Trial Readiness
           </p>
-          <h1 className="font-editorial text-4xl text-[#1F1915]">
+          <h1 className="font-editorial text-4xl text-[#14261E]">
             Trials, Scholarships &amp; Programmes
           </h1>
-          <p className="text-sm text-[#4F433A] leading-relaxed">
+          <p className="text-sm text-[#37443D] leading-relaxed">
             Check your sport and age fit before travelling, tick off required documents locally on
             your device, save trial dates to your calendar, and track applications end-to-end.
           </p>
         </div>
 
-        <div className="inline-flex items-center p-1 bg-[#F3ECE0] rounded-lg border border-[#E6DCCB] self-start md:self-auto">
+        <div className="inline-flex items-center p-1 bg-[#EAEFE9] rounded-lg border border-[#D4DDD4] self-start md:self-auto">
           {(
             [
               { id: 'all', label: `All (${trials.length})` },
@@ -262,8 +262,8 @@ export function TrialsView({
               onClick={() => setSourceFilter(tab.id)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap tabular-nums transition-colors ${
                 sourceFilter === tab.id
-                  ? 'bg-white text-[#1F1915] shadow-xs'
-                  : 'text-[#5F5044] hover:text-[#1F1915]'
+                  ? 'bg-white text-[#14261E] shadow-xs'
+                  : 'text-[#4D5C54] hover:text-[#14261E]'
               }`}
             >
               {tab.label}
@@ -273,14 +273,14 @@ export function TrialsView({
       </div>
 
       {/* Type Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F3ECE0] rounded-lg border border-[#E6DCCB] w-fit">
+      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#EAEFE9] rounded-lg border border-[#D4DDD4] w-fit">
         <button
           type="button"
           onClick={() => setTypeFilter('')}
           className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
             typeFilter === ''
-              ? 'bg-white text-[#1F1915] shadow-xs'
-              : 'text-[#5F5044] hover:text-[#1F1915]'
+              ? 'bg-white text-[#14261E] shadow-xs'
+              : 'text-[#4D5C54] hover:text-[#14261E]'
           }`}
         >
           All Types
@@ -292,8 +292,8 @@ export function TrialsView({
             onClick={() => setTypeFilter(type)}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
               typeFilter === type
-                ? 'bg-white text-[#1F1915] shadow-xs'
-                : 'text-[#5F5044] hover:text-[#1F1915]'
+                ? 'bg-white text-[#14261E] shadow-xs'
+                : 'text-[#4D5C54] hover:text-[#14261E]'
             }`}
           >
             {type}
@@ -302,7 +302,7 @@ export function TrialsView({
       </div>
 
       {/* Search & Filters */}
-      <div className="bg-white border border-[#E6DCCB] rounded-xl p-4 sm:p-5 space-y-3.5">
+      <div className="bg-white border border-[#D4DDD4] rounded-xl p-4 sm:p-5 space-y-3.5">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
           <div className="md:col-span-4">
             <input
@@ -310,7 +310,7 @@ export function TrialsView({
               value={cityQuery}
               onChange={(e) => setCityQuery(e.target.value)}
               placeholder="City, academy, or opportunity title..."
-              className="w-full px-3.5 py-2.5 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             />
           </div>
           <div className="md:col-span-2">
@@ -318,7 +318,7 @@ export function TrialsView({
               value={sportFilter}
               onChange={(e) => setSportFilter(e.target.value)}
               aria-label="Filter opportunities by sport"
-              className="w-full px-3 py-2.5 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full px-3 py-2.5 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             >
               <option value="">All Sports</option>
               {SPORTS_LIST.map((s) => (
@@ -333,7 +333,7 @@ export function TrialsView({
               value={stateFilter}
               onChange={(e) => setStateFilter(e.target.value)}
               aria-label="Filter opportunities by state"
-              className="w-full px-3 py-2.5 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full px-3 py-2.5 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             >
               <option value="">All States</option>
               {availableStates.map((st) => (
@@ -348,7 +348,7 @@ export function TrialsView({
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as TrialSort)}
               aria-label="Sort opportunities"
-              className="w-full px-3 py-2.5 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full px-3 py-2.5 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             >
               <option value="deadline">Sort: Soonest Deadline</option>
               <option value="date">Sort: Trial Date</option>
@@ -360,7 +360,7 @@ export function TrialsView({
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
           <label
             className={`inline-flex items-center gap-2 ${
-              myAthleteProfile ? 'text-[#4F433A] cursor-pointer' : 'text-[#9A8C7D] cursor-not-allowed'
+              myAthleteProfile ? 'text-[#37443D] cursor-pointer' : 'text-[#9A8C7D] cursor-not-allowed'
             }`}
           >
             <input
@@ -368,19 +368,19 @@ export function TrialsView({
               disabled={!myAthleteProfile}
               checked={eligibleOnly}
               onChange={(e) => setEligibleOnly(e.target.checked)}
-              className="accent-[#C2410C]"
+              className="accent-[#166534]"
             />
             Show only likely eligible for my profile
             {!myAthleteProfile ? ' (sign in & save profile)' : ''}
           </label>
           <div className="flex items-center gap-4">
-            <span className="text-[#76665A] tabular-nums">
+            <span className="text-[#5D6B63] tabular-nums">
               Showing {filtered.length} {filtered.length === 1 ? 'listing' : 'listings'}
             </span>
             <button
               type="button"
               onClick={resetFilters}
-              className="font-medium text-[#9A3412] hover:underline cursor-pointer"
+              className="font-medium text-[#14532D] hover:underline cursor-pointer"
             >
               Reset Filters
             </button>
@@ -390,13 +390,13 @@ export function TrialsView({
 
       <div className="space-y-5">
         {filtered.length === 0 ? (
-          <div className="bg-white border border-[#E6DCCB] rounded-xl p-12 text-center space-y-3">
-            <p className="font-editorial text-2xl text-[#1F1915]">No opportunities match your filters</p>
-            <p className="text-sm text-[#76665A]">Clear your search or eligibility toggle to see all active listings.</p>
+          <div className="bg-white border border-[#D4DDD4] rounded-xl p-12 text-center space-y-3">
+            <p className="font-editorial text-2xl text-[#14261E]">No opportunities match your filters</p>
+            <p className="text-sm text-[#5D6B63]">Clear your search or eligibility toggle to see all active listings.</p>
             <button
               type="button"
               onClick={resetFilters}
-              className="px-4 py-2 text-xs font-semibold bg-[#1F1915] text-white rounded-lg cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold bg-[#14261E] text-white rounded-lg cursor-pointer"
             >
               Reset Filters
             </button>
@@ -414,11 +414,11 @@ export function TrialsView({
             return (
               <article
                 key={trial.id}
-                className="bg-white border border-[#E6DCCB] rounded-xl p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6"
+                className="bg-white border border-[#D4DDD4] rounded-xl p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6"
               >
                 <div className="lg:col-span-8 space-y-3.5">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#76665A]">
-                    <span className="font-semibold text-[#9A3412]">{oppType}</span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#5D6B63]">
+                    <span className="font-semibold text-[#14532D]">{oppType}</span>
                     <span aria-hidden="true">·</span>
                     <span>{trial.sport}</span>
                     <span aria-hidden="true">·</span>
@@ -438,9 +438,9 @@ export function TrialsView({
                       </>
                     ) : null}
                   </div>
-                  <h2 className="font-editorial text-2xl text-[#1F1915]">{trial.title}</h2>
+                  <h2 className="font-editorial text-2xl text-[#14261E]">{trial.title}</h2>
                   {trial.description ? (
-                    <p className="text-sm text-[#4F433A] leading-relaxed">{trial.description}</p>
+                    <p className="text-sm text-[#37443D] leading-relaxed">{trial.description}</p>
                   ) : null}
 
                   {/* Eligibility pre-check strip */}
@@ -449,15 +449,15 @@ export function TrialsView({
                       {eligibility.status === 'eligible' ? (
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#1E4D3B] shrink-0" aria-hidden="true" />
                       ) : eligibility.status === 'review' ? (
-                        <AlertTriangle className="w-3.5 h-3.5 text-[#9A3412] shrink-0" aria-hidden="true" />
+                        <AlertTriangle className="w-3.5 h-3.5 text-[#14532D] shrink-0" aria-hidden="true" />
                       ) : null}
                       <span
                         className={
                           eligibility.status === 'eligible'
                             ? 'text-[#1E4D3B]'
                             : eligibility.status === 'review'
-                              ? 'text-[#9A3412]'
-                              : 'text-[#5F5044]'
+                              ? 'text-[#14532D]'
+                              : 'text-[#4D5C54]'
                         }
                       >
                         {eligibility.status === 'no-profile'
@@ -465,21 +465,21 @@ export function TrialsView({
                           : `Eligibility check: ${eligibility.label}`}
                       </span>
                     </p>
-                    <p className="text-xs text-[#4F433A] leading-relaxed">{trial.eligibility}</p>
+                    <p className="text-xs text-[#37443D] leading-relaxed">{trial.eligibility}</p>
                     {eligibility.status !== 'no-profile' ? (
-                      <p className="text-[11px] text-[#76665A]">{eligibility.reason}</p>
+                      <p className="text-[11px] text-[#5D6B63]">{eligibility.reason}</p>
                     ) : null}
                   </div>
 
                   {/* Interactive Document Readiness Checklist */}
                   {docItems.length > 0 ? (
-                    <div className="pt-3 border-t border-[#EFE6D8] space-y-2">
+                    <div className="pt-3 border-t border-[#E3EAE3] space-y-2">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <p className="font-semibold text-[#1F1915] flex items-center gap-1.5">
-                          <FileText className="w-3.5 h-3.5 text-[#9A3412]" aria-hidden="true" />
+                        <p className="font-semibold text-[#14261E] flex items-center gap-1.5">
+                          <FileText className="w-3.5 h-3.5 text-[#14532D]" aria-hidden="true" />
                           Document Readiness Checklist
                         </p>
-                        <span className="font-mono text-[11px] text-[#76665A] tabular-nums">
+                        <span className="font-mono text-[11px] text-[#5D6B63] tabular-nums">
                           {checkedCount}/{docItems.length} ready
                         </span>
                       </div>
@@ -498,8 +498,8 @@ export function TrialsView({
                                 <span
                                   className={
                                     isChecked
-                                      ? 'text-[#76665A] line-through'
-                                      : 'text-[#4F433A] group-hover:text-[#1F1915]'
+                                      ? 'text-[#5D6B63] line-through'
+                                      : 'text-[#37443D] group-hover:text-[#14261E]'
                                   }
                                 >
                                   {docLabel}
@@ -513,25 +513,25 @@ export function TrialsView({
                   ) : null}
                 </div>
 
-                <div className="lg:col-span-4 flex flex-col justify-between gap-4 lg:border-l lg:border-[#EFE6D8] lg:pl-6">
-                  <div className="space-y-2 text-xs text-[#4F433A]">
-                    <p className="flex items-center gap-1.5 font-mono text-sm text-[#1F1915] tabular-nums">
-                      <Calendar className="w-4 h-4 text-[#9A3412] shrink-0" aria-hidden="true" />
+                <div className="lg:col-span-4 flex flex-col justify-between gap-4 lg:border-l lg:border-[#E3EAE3] lg:pl-6">
+                  <div className="space-y-2 text-xs text-[#37443D]">
+                    <p className="flex items-center gap-1.5 font-mono text-sm text-[#14261E] tabular-nums">
+                      <Calendar className="w-4 h-4 text-[#14532D] shrink-0" aria-hidden="true" />
                       {trial.trialDate}
                     </p>
                     <p
                       className={`tabular-nums ${
                         deadline.urgent
-                          ? 'text-[#9A3412] font-semibold'
+                          ? 'text-[#14532D] font-semibold'
                           : deadline.expired
-                            ? 'text-[#76665A]'
-                            : 'text-[#5F5044]'
+                            ? 'text-[#5D6B63]'
+                            : 'text-[#4D5C54]'
                       }`}
                     >
                       {deadline.label} ({trial.registrationDeadline})
                     </p>
                     <p className="flex items-start gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#76665A] shrink-0 mt-0.5" aria-hidden="true" />
+                      <MapPin className="w-3.5 h-3.5 text-[#5D6B63] shrink-0 mt-0.5" aria-hidden="true" />
                       <span>
                         {trial.venue ? `${trial.venue}, ` : ''}
                         {trial.city}, {trial.state}
@@ -542,10 +542,10 @@ export function TrialsView({
                   <div className="space-y-2.5">
                     {existingApp ? (
                       <div className="space-y-0.5 pb-1">
-                        <p className="text-xs text-[#76665A]">Your Application Status</p>
+                        <p className="text-xs text-[#5D6B63]">Your Application Status</p>
                         <p
                           className={`text-sm font-semibold ${
-                            STATUS_STYLE[existingApp.status] || 'text-[#1F1915]'
+                            STATUS_STYLE[existingApp.status] || 'text-[#14261E]'
                           }`}
                         >
                           {existingApp.status}
@@ -556,18 +556,18 @@ export function TrialsView({
                         type="button"
                         disabled={trial.status !== 'Open'}
                         onClick={() => openApply(trial)}
-                        className="w-full py-2.5 px-4 bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer"
+                        className="w-full py-2.5 px-4 bg-[#166534] hover:bg-[#14532D] disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors cursor-pointer"
                       >
                         {trial.status === 'Open' ? 'Apply Now' : 'Registrations Closed'}
                       </button>
                     )}
 
                     {/* Offline-friendly utility actions */}
-                    <div className="flex items-center justify-between gap-2 pt-1 text-xs text-[#5F5044]">
+                    <div className="flex items-center justify-between gap-2 pt-1 text-xs text-[#4D5C54]">
                       <button
                         type="button"
                         onClick={() => handleDownloadCalendar(trial)}
-                        className="inline-flex items-center gap-1.5 hover:text-[#9A3412] cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 hover:text-[#14532D] cursor-pointer whitespace-nowrap"
                       >
                         <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
                         Save .ics
@@ -575,7 +575,7 @@ export function TrialsView({
                       <button
                         type="button"
                         onClick={() => void handleCopyBrief(trial)}
-                        className="inline-flex items-center gap-1.5 hover:text-[#9A3412] cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 hover:text-[#14532D] cursor-pointer whitespace-nowrap"
                       >
                         {isCopied ? (
                           <>
@@ -601,22 +601,22 @@ export function TrialsView({
       {/* Application Modal */}
       {activeTrial ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F1915]/55 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#14261E]/55 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-lg bg-[#FBF7F0] border border-[#E6DCCB] rounded-xl p-6 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-lg bg-[#F5F6F2] border border-[#D4DDD4] rounded-xl p-6 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs text-[#9A3412] font-medium">
+                <p className="text-xs text-[#14532D] font-medium">
                   {activeTrial.opportunityType || 'Trial'} · {activeTrial.academyName}
                 </p>
-                <h2 className="font-editorial text-2xl text-[#1F1915]">{activeTrial.title}</h2>
+                <h2 className="font-editorial text-2xl text-[#14261E]">{activeTrial.title}</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTrial(null)}
-                className="p-2 hover:bg-[#F3ECE0] rounded-lg cursor-pointer"
+                className="p-2 hover:bg-[#EAEFE9] rounded-lg cursor-pointer"
                 aria-label="Close application form"
               >
                 <X className="w-5 h-5" />
@@ -624,8 +624,8 @@ export function TrialsView({
             </div>
 
             {activeIsPreviewOnly ? (
-              <div className="p-4 rounded-lg bg-[#FFF1E8] border border-[#F5C5A3] space-y-3">
-                <p className="text-xs text-[#7C2D12] leading-relaxed">
+              <div className="p-4 rounded-lg bg-[#ECFDF3] border border-[#B7E4C7] space-y-3">
+                <p className="text-xs text-[#0F3F22] leading-relaxed">
                   This demo listing is currently a local preview and has not been saved into your
                   Firestore database yet. Click below once to save the demo listings into Firestore
                   so you can submit real applications and review them as an academy or scout.
@@ -637,21 +637,21 @@ export function TrialsView({
                     await onSeedSampleData();
                     setActiveTrial(null);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold rounded-lg cursor-pointer disabled:opacity-60"
                 >
                   <Database className="w-3.5 h-3.5" aria-hidden="true" />
                   {seeding ? 'Saving Demo Data...' : 'Load Demo Opportunities into Firestore'}
                 </button>
               </div>
             ) : !myAthleteProfile ? (
-              <div className="p-4 rounded-lg bg-[#FFF1E8] border border-[#F5C5A3] text-sm text-[#7C2D12]">
+              <div className="p-4 rounded-lg bg-[#ECFDF3] border border-[#B7E4C7] text-sm text-[#0F3F22]">
                 Create your Athlete Profile in your Dashboard first so your sport, position, age
                 group, and guardian approval are attached accurately to this application.
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="p-3.5 rounded-lg bg-white border border-[#E6DCCB] text-xs text-[#4F433A] space-y-0.5">
-                  <p className="font-semibold text-[#1F1915]">{myAthleteProfile.name}</p>
+                <div className="p-3.5 rounded-lg bg-white border border-[#D4DDD4] text-xs text-[#37443D] space-y-0.5">
+                  <p className="font-semibold text-[#14261E]">{myAthleteProfile.name}</p>
                   <p>
                     {myAthleteProfile.sport}
                     {myAthleteProfile.position ? ` (${myAthleteProfile.position})` : ''} ·{' '}
@@ -661,7 +661,7 @@ export function TrialsView({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#1F1915] mb-1">
+                  <label className="block text-xs font-medium text-[#14261E] mb-1">
                     Playing Experience
                   </label>
                   <textarea
@@ -669,44 +669,44 @@ export function TrialsView({
                     rows={2}
                     value={experience}
                     onChange={(e) => setExperience(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-white border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-white border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
                     placeholder="Years played, school/district meets..."
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#1F1915] mb-1">
+                  <label className="block text-xs font-medium text-[#14261E] mb-1">
                     Personal Best Record (optional)
                   </label>
                   <input
                     type="text"
                     value={personalBest}
                     onChange={(e) => setPersonalBest(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-white border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-white border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
                     placeholder="e.g., 100m: 12.1s, Javelin: 58m"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#1F1915] mb-1">
+                  <label className="block text-xs font-medium text-[#14261E] mb-1">
                     Note to Coaches / Scouts (optional)
                   </label>
                   <textarea
                     rows={2}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-white border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-white border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
                     placeholder="Confirm travel readiness or documents available..."
                   />
                 </div>
 
                 {myAthleteProfile.isMinor ? (
-                  <label className="flex items-start gap-2.5 text-xs text-[#4F433A] cursor-pointer">
+                  <label className="flex items-start gap-2.5 text-xs text-[#37443D] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={guardianApproved}
                       onChange={(e) => setGuardianApproved(e.target.checked)}
-                      className="mt-0.5 accent-[#C2410C]"
+                      className="mt-0.5 accent-[#166534]"
                     />
                     <span>
                       I confirm my parent or legal guardian approves this application and will
@@ -725,14 +725,14 @@ export function TrialsView({
                   <button
                     type="button"
                     onClick={() => setActiveTrial(null)}
-                    className="px-4 py-2 text-sm text-[#4F433A] hover:bg-[#F3ECE0] rounded-lg cursor-pointer"
+                    className="px-4 py-2 text-sm text-[#37443D] hover:bg-[#EAEFE9] rounded-lg cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-5 py-2.5 bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-60 text-white text-sm font-medium rounded-lg cursor-pointer"
+                    className="px-5 py-2.5 bg-[#166534] hover:bg-[#14532D] disabled:opacity-60 text-white text-sm font-medium rounded-lg cursor-pointer"
                   >
                     {submitting ? 'Submitting...' : 'Submit Application'}
                   </button>

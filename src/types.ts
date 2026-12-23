@@ -136,6 +136,34 @@ export interface SavedItem {
   updatedAt?: unknown;
 }
 
+export interface PlayerLog {
+  id: string;
+  ownerId: string;
+  athleteId: string;
+  athleteName: string;
+  sport: string;
+  metricName: string;
+  value: number;
+  unit: string;
+  recordedDate: string;
+  notes?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export const METRIC_UNITS = ['s', 'm', 'cm', 'pts', '%', 'kg', 'reps', 'goals', 'hrs'] as const;
+
+export const METRIC_SUGGESTIONS: Array<{ name: string; unit: string }> = [
+  { name: '100m Sprint', unit: 's' },
+  { name: '400m Run', unit: 's' },
+  { name: 'Long Jump', unit: 'm' },
+  { name: 'Javelin Throw', unit: 'm' },
+  { name: 'Shooting Score', unit: 'pts' },
+  { name: 'Raid Success Rate', unit: '%' },
+  { name: 'Training Attendance', unit: '%' },
+  { name: 'Weekly Training Hours', unit: 'hrs' },
+];
+
 export interface GeminiAcademyRecommendation {
   academyId: string;
   academyName: string;

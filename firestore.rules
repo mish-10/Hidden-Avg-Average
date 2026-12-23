@@ -207,6 +207,30 @@ service cloud.firestore {
         && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
+    function isValidPlayerLog(data) {
+      return data.keys().hasAll([
+          'ownerId', 'athleteId', 'athleteName', 'sport',
+          'metricName', 'value', 'unit', 'recordedDate',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'athleteId', 'athleteName', 'sport',
+          'metricName', 'value', 'unit', 'recordedDate',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidId(data.athleteId)
+        && isValidString(data.athleteName, 2, 120)
+        && isValidString(data.sport, 2, 60)
+        && isValidString(data.metricName, 2, 80)
+        && data.value is number && data.value >= 0 && data.value <= 100000
+        && isValidString(data.unit, 1, 24)
+        && isValidString(data.recordedDate, 4, 40)
+        && isOptionalString(data, 'notes', 300)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // --- Collection Rules ---
 
     // 1. Private User Accounts (strict PII isolation)
@@ -374,6 +398,28 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'notes', 'updatedAt']);
       allow delete: if isVerified() && isValidId(savedId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 7. Player Progress Logs (strictly owner-scoped dated records for progress charts)
+    match /playerLogs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(logId)
+        && isValidPlayerLog(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(logId)
+        && isValidPlayerLog(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().athleteId == existing().athleteId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'metricName', 'value', 'unit', 'recordedDate', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(logId) && existing().ownerId == request.auth.uid;
     }
   }
 }

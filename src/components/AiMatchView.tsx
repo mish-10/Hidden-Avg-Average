@@ -168,13 +168,13 @@ export function AiMatchView({
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
       <div className="space-y-2 max-w-2xl">
-        <p className="text-xs font-medium tracking-wider uppercase text-[#9A3412]">
+        <p className="text-xs font-medium tracking-wider uppercase text-[#14532D]">
           Practical Decision Support
         </p>
-        <h1 className="font-editorial text-4xl text-[#1F1915]">
+        <h1 className="font-editorial text-4xl text-[#14261E]">
           AI Academy &amp; Opportunity Matching
         </h1>
-        <p className="text-sm text-[#4F433A] leading-relaxed">
+        <p className="text-sm text-[#37443D] leading-relaxed">
           Gemini compares your profile, budget priority, and travel flexibility against real
           academies and open trials—returning exact matches, honest gaps to verify before
           travelling, and documents to prepare.
@@ -184,7 +184,7 @@ export function AiMatchView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-5 bg-white border border-[#E6DCCB] rounded-xl p-6 space-y-4"
+          className="lg:col-span-5 bg-white border border-[#D4DDD4] rounded-xl p-6 space-y-4"
         >
           {myAthleteProfile ? (
             <p className="text-xs text-[#1E4D3B] bg-[#EBF5F0] border border-[#B7DEC9] rounded-lg px-3 py-2">
@@ -194,13 +194,13 @@ export function AiMatchView({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#1F1915] mb-1">
+              <label className="block text-xs font-medium text-[#14261E] mb-1">
                 Preferred Sport
               </label>
               <select
                 value={sport}
                 onChange={(e) => setSport(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+                className="w-full px-3 py-2 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
               >
                 {SPORTS_LIST.map((s) => (
                   <option key={s} value={s}>
@@ -210,7 +210,7 @@ export function AiMatchView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#1F1915] mb-1">Age</label>
+              <label className="block text-xs font-medium text-[#14261E] mb-1">Age</label>
               <input
                 type="number"
                 required
@@ -218,13 +218,13 @@ export function AiMatchView({
                 max={60}
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none tabular-nums"
+                className="w-full px-3 py-2 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none tabular-nums"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#1F1915] mb-1">
+            <label className="block text-xs font-medium text-[#14261E] mb-1">
               Position / Event (optional)
             </label>
             <input
@@ -232,28 +232,28 @@ export function AiMatchView({
               value={position}
               onChange={(e) => setPosition(e.target.value)}
               placeholder="e.g., 200m Sprinter, Left Raider, Recurve Archer"
-              className="w-full px-3 py-2 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#1F1915] mb-1">City / Town</label>
+              <label className="block text-xs font-medium text-[#14261E] mb-1">City / Town</label>
               <input
                 type="text"
                 required
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="e.g., Satara"
-                className="w-full px-3 py-2 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+                className="w-full px-3 py-2 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#1F1915] mb-1">State</label>
+              <label className="block text-xs font-medium text-[#14261E] mb-1">State</label>
               <select
                 value={state}
                 onChange={(e) => setState(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+                className="w-full px-3 py-2 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
               >
                 {INDIAN_STATES.map((st) => (
                   <option key={st} value={st}>
@@ -266,13 +266,13 @@ export function AiMatchView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#1F1915] mb-1">
+              <label className="block text-xs font-medium text-[#14261E] mb-1">
                 Travel Preference
               </label>
               <select
                 value={travelPreference}
                 onChange={(e) => setTravelPreference(e.target.value as TravelPref)}
-                className="w-full px-3 py-2 text-xs bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+                className="w-full px-3 py-2 text-xs bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
               >
                 <option value="same-state">Prefer same state</option>
                 <option value="relocate-for-scholarship">Relocate for hostel/scholarship</option>
@@ -280,13 +280,13 @@ export function AiMatchView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#1F1915] mb-1">
+              <label className="block text-xs font-medium text-[#14261E] mb-1">
                 Budget Priority
               </label>
               <select
                 value={budgetPriority}
                 onChange={(e) => setBudgetPriority(e.target.value as BudgetPref)}
-                className="w-full px-3 py-2 text-xs bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+                className="w-full px-3 py-2 text-xs bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
               >
                 <option value="free-or-scholarship">Free / scholarship first</option>
                 <option value="affordable">Subsidized / low-cost</option>
@@ -296,7 +296,7 @@ export function AiMatchView({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#1F1915] mb-1">
+            <label className="block text-xs font-medium text-[#14261E] mb-1">
               Playing Experience
             </label>
             <textarea
@@ -305,12 +305,12 @@ export function AiMatchView({
               value={experience}
               onChange={(e) => setExperience(e.target.value)}
               placeholder="e.g., 2 years competing in school 400m and district relays."
-              className="w-full px-3 py-2 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#1F1915] mb-1">
+            <label className="block text-xs font-medium text-[#14261E] mb-1">
               Achievements (optional)
             </label>
             <input
@@ -318,12 +318,12 @@ export function AiMatchView({
               value={achievements}
               onChange={(e) => setAchievements(e.target.value)}
               placeholder="e.g., District silver medal, inter-school finalist"
-              className="w-full px-3 py-2 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#1F1915] mb-1">
+            <label className="block text-xs font-medium text-[#14261E] mb-1">
               Interests &amp; Goals (optional)
             </label>
             <input
@@ -331,14 +331,14 @@ export function AiMatchView({
               value={interests}
               onChange={(e) => setInterests(e.target.value)}
               placeholder="e.g., Equipment loan, residential meals, morning batch"
-              className="w-full px-3 py-2 text-sm bg-[#FBF7F0] border border-[#E6DCCB] rounded-lg focus:border-[#C2410C] focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-[#F5F6F2] border border-[#D4DDD4] rounded-lg focus:border-[#166534] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 bg-[#166534] hover:bg-[#14532D] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
           >
             {loading ? (
               <>
@@ -353,7 +353,7 @@ export function AiMatchView({
             )}
           </button>
 
-          <p className="text-xs text-[#76665A] text-center tabular-nums">
+          <p className="text-xs text-[#5D6B63] text-center tabular-nums">
             Live directory check: {sportStats.academies} {sport} academies ({sportStats.sameState}{' '}
             in {state}) · {sportStats.openOpps} open opportunities.
           </p>
@@ -372,7 +372,7 @@ export function AiMatchView({
               <button
                 type="button"
                 onClick={onBrowseManually}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9A3412] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#14532D] hover:underline cursor-pointer"
               >
                 Browse Academies Manually
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -381,11 +381,11 @@ export function AiMatchView({
           ) : null}
 
           {!result && !error && !loading ? (
-            <div className="bg-[#F3ECE0] border border-[#E6DCCB] rounded-xl p-8 sm:p-10 space-y-4">
-              <h2 className="font-editorial text-2xl text-[#1F1915]">
+            <div className="bg-[#EAEFE9] border border-[#D4DDD4] rounded-xl p-8 sm:p-10 space-y-4">
+              <h2 className="font-editorial text-2xl text-[#14261E]">
                 Honest trade-offs, not generic hype
               </h2>
-              <p className="text-sm text-[#4F433A] leading-relaxed">
+              <p className="text-sm text-[#37443D] leading-relaxed">
                 Alongside best-matching academies and open trials, each recommendation lists exact
                 strengths, practical details to verify before travelling (such as hostel beds,
                 equipment loans, or travel distance), and documents you should pack.
@@ -393,7 +393,7 @@ export function AiMatchView({
               <button
                 type="button"
                 onClick={onBrowseManually}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9A3412] hover:underline cursor-pointer pt-1"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#14532D] hover:underline cursor-pointer pt-1"
               >
                 Or browse the full directory manually
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -404,8 +404,8 @@ export function AiMatchView({
           {result ? (
             <div className="space-y-8">
               {result.overallGuidance ? (
-                <div className="bg-[#FFF1E8] border border-[#F5C5A3] rounded-xl p-5 space-y-1">
-                  <p className="text-xs font-medium uppercase tracking-wider text-[#9A3412]">
+                <div className="bg-[#ECFDF3] border border-[#B7E4C7] rounded-xl p-5 space-y-1">
+                  <p className="text-xs font-medium uppercase tracking-wider text-[#14532D]">
                     Advisor Summary
                   </p>
                   <p className="text-sm text-[#3F200E] leading-relaxed">{result.overallGuidance}</p>
@@ -414,23 +414,23 @@ export function AiMatchView({
 
               {result.recommendations.length > 0 ? (
                 <div className="space-y-4">
-                  <h2 className="font-editorial text-2xl text-[#1F1915]">Recommended Academies</h2>
+                  <h2 className="font-editorial text-2xl text-[#14261E]">Recommended Academies</h2>
                   {result.recommendations.map((rec, index) => {
                     const matchedAcademy = academies.find((a) => a.id === rec.academyId);
                     const isSaved = matchedAcademy ? savedAcademyIds.has(matchedAcademy.id) : false;
                     return (
                       <article
                         key={rec.academyId}
-                        className="bg-white border border-[#E6DCCB] rounded-xl p-6 space-y-4"
+                        className="bg-white border border-[#D4DDD4] rounded-xl p-6 space-y-4"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="space-y-1">
-                            <p className="text-xs text-[#76665A] flex items-center gap-1.5">
-                              <span className="font-mono text-[#9A3412]">0{index + 1}.</span>
+                            <p className="text-xs text-[#5D6B63] flex items-center gap-1.5">
+                              <span className="font-mono text-[#14532D]">0{index + 1}.</span>
                               <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
                               {rec.location}
                             </p>
-                            <h3 className="font-editorial text-2xl text-[#1F1915]">
+                            <h3 className="font-editorial text-2xl text-[#14261E]">
                               {rec.academyName}
                             </h3>
                           </div>
@@ -438,18 +438,18 @@ export function AiMatchView({
                             <button
                               type="button"
                               onClick={() => onToggleSaveAcademy(matchedAcademy)}
-                              className="p-2 rounded-lg hover:bg-[#F3ECE0] text-[#4F433A] cursor-pointer shrink-0"
+                              className="p-2 rounded-lg hover:bg-[#EAEFE9] text-[#37443D] cursor-pointer shrink-0"
                               aria-label={isSaved ? `Remove ${rec.academyName} from saved` : `Save ${rec.academyName}`}
                               title={isSaved ? 'Saved' : 'Save academy'}
                             >
                               <Bookmark
-                                className={`w-4 h-4 ${isSaved ? 'fill-[#C2410C] text-[#C2410C]' : ''}`}
+                                className={`w-4 h-4 ${isSaved ? 'fill-[#166534] text-[#166534]' : ''}`}
                               />
                             </button>
                           ) : null}
                         </div>
 
-                        <p className="text-sm text-[#4F433A] leading-relaxed">{rec.fitReason}</p>
+                        <p className="text-sm text-[#37443D] leading-relaxed">{rec.fitReason}</p>
 
                         {rec.strengths && rec.strengths.length > 0 ? (
                           <div className="space-y-1">
@@ -457,7 +457,7 @@ export function AiMatchView({
                               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                               Why it fits
                             </p>
-                            <ul className="space-y-0.5 text-xs text-[#4F433A] list-disc pl-5">
+                            <ul className="space-y-0.5 text-xs text-[#37443D] list-disc pl-5">
                               {rec.strengths.map((item, i) => (
                                 <li key={i}>{item}</li>
                               ))}
@@ -467,11 +467,11 @@ export function AiMatchView({
 
                         {rec.gapsToCheck && rec.gapsToCheck.length > 0 ? (
                           <div className="space-y-1">
-                            <p className="text-xs font-semibold text-[#9A3412] flex items-center gap-1.5">
+                            <p className="text-xs font-semibold text-[#14532D] flex items-center gap-1.5">
                               <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
                               Verify before travelling
                             </p>
-                            <ul className="space-y-0.5 text-xs text-[#5F5044] list-disc pl-5">
+                            <ul className="space-y-0.5 text-xs text-[#4D5C54] list-disc pl-5">
                               {rec.gapsToCheck.map((gap, i) => (
                                 <li key={i}>{gap}</li>
                               ))}
@@ -480,11 +480,11 @@ export function AiMatchView({
                         ) : null}
 
                         {rec.nextSteps.length > 0 ? (
-                          <div className="pt-2 border-t border-[#EFE6D8] space-y-1">
-                            <p className="text-[11px] uppercase tracking-wider text-[#76665A]">
+                          <div className="pt-2 border-t border-[#E3EAE3] space-y-1">
+                            <p className="text-[11px] uppercase tracking-wider text-[#5D6B63]">
                               Next Steps
                             </p>
-                            <ul className="space-y-1 text-xs text-[#4F433A] list-disc pl-5">
+                            <ul className="space-y-1 text-xs text-[#37443D] list-disc pl-5">
                               {rec.nextSteps.map((step, i) => (
                                 <li key={i}>{step}</li>
                               ))}
@@ -496,7 +496,7 @@ export function AiMatchView({
                           <button
                             type="button"
                             onClick={() => onSelectAcademy(matchedAcademy)}
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9A3412] hover:text-[#7C2D12] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#14532D] hover:text-[#0F3F22] cursor-pointer"
                           >
                             Open Academy Page
                             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -510,7 +510,7 @@ export function AiMatchView({
 
               {result.opportunityRecommendations && result.opportunityRecommendations.length > 0 ? (
                 <div className="space-y-4">
-                  <h2 className="font-editorial text-2xl text-[#1F1915]">
+                  <h2 className="font-editorial text-2xl text-[#14261E]">
                     Recommended Opportunities
                   </h2>
                   {result.opportunityRecommendations.map((opp, index) => {
@@ -518,27 +518,27 @@ export function AiMatchView({
                     return (
                       <article
                         key={opp.opportunityId}
-                        className="bg-white border border-[#E6DCCB] rounded-xl p-6 space-y-4"
+                        className="bg-white border border-[#D4DDD4] rounded-xl p-6 space-y-4"
                       >
                         <div className="space-y-1">
-                          <p className="text-xs text-[#76665A] flex items-center gap-1.5">
-                            <span className="font-mono text-[#9A3412]">0{index + 1}.</span>
+                          <p className="text-xs text-[#5D6B63] flex items-center gap-1.5">
+                            <span className="font-mono text-[#14532D]">0{index + 1}.</span>
                             <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>
                               {opp.opportunityType} · {opp.academyName} · {opp.location}
                             </span>
                           </p>
-                          <h3 className="font-editorial text-2xl text-[#1F1915]">{opp.title}</h3>
+                          <h3 className="font-editorial text-2xl text-[#14261E]">{opp.title}</h3>
                         </div>
-                        <p className="text-sm text-[#4F433A] leading-relaxed">{opp.fitReason}</p>
+                        <p className="text-sm text-[#37443D] leading-relaxed">{opp.fitReason}</p>
 
                         {opp.documentsToPrepare && opp.documentsToPrepare.length > 0 ? (
                           <div className="space-y-1">
-                            <p className="text-xs font-semibold text-[#1F1915] flex items-center gap-1.5">
-                              <FileText className="w-3.5 h-3.5 text-[#9A3412]" aria-hidden="true" />
+                            <p className="text-xs font-semibold text-[#14261E] flex items-center gap-1.5">
+                              <FileText className="w-3.5 h-3.5 text-[#14532D]" aria-hidden="true" />
                               Documents to prepare
                             </p>
-                            <ul className="space-y-0.5 text-xs text-[#4F433A] list-disc pl-5">
+                            <ul className="space-y-0.5 text-xs text-[#37443D] list-disc pl-5">
                               {opp.documentsToPrepare.map((docItem, i) => (
                                 <li key={i}>{docItem}</li>
                               ))}
@@ -548,11 +548,11 @@ export function AiMatchView({
 
                         {opp.gapsToCheck && opp.gapsToCheck.length > 0 ? (
                           <div className="space-y-1">
-                            <p className="text-xs font-semibold text-[#9A3412] flex items-center gap-1.5">
+                            <p className="text-xs font-semibold text-[#14532D] flex items-center gap-1.5">
                               <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
                               Details to confirm
                             </p>
-                            <ul className="space-y-0.5 text-xs text-[#5F5044] list-disc pl-5">
+                            <ul className="space-y-0.5 text-xs text-[#4D5C54] list-disc pl-5">
                               {opp.gapsToCheck.map((gap, i) => (
                                 <li key={i}>{gap}</li>
                               ))}
@@ -561,11 +561,11 @@ export function AiMatchView({
                         ) : null}
 
                         {opp.nextSteps.length > 0 ? (
-                          <div className="pt-2 border-t border-[#EFE6D8] space-y-1">
-                            <p className="text-[11px] uppercase tracking-wider text-[#76665A]">
+                          <div className="pt-2 border-t border-[#E3EAE3] space-y-1">
+                            <p className="text-[11px] uppercase tracking-wider text-[#5D6B63]">
                               Next Steps
                             </p>
-                            <ul className="space-y-1 text-xs text-[#4F433A] list-disc pl-5">
+                            <ul className="space-y-1 text-xs text-[#37443D] list-disc pl-5">
                               {opp.nextSteps.map((step, i) => (
                                 <li key={i}>{step}</li>
                               ))}
@@ -578,7 +578,7 @@ export function AiMatchView({
                             <button
                               type="button"
                               onClick={() => onOpenOpportunity(matchedOpp)}
-                              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#9A3412] hover:text-[#7C2D12] cursor-pointer"
+                              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#14532D] hover:text-[#0F3F22] cursor-pointer"
                             >
                               View &amp; Apply
                               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -596,7 +596,7 @@ export function AiMatchView({
                                   'text/calendar;charset=utf-8',
                                 );
                               }}
-                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4F433A] hover:text-[#1F1915] cursor-pointer"
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#37443D] hover:text-[#14261E] cursor-pointer"
                             >
                               <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
                               Save .ics

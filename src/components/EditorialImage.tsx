@@ -23,7 +23,7 @@ export function EditorialImage({
   if (!src || failed) {
     return (
       <div
-        className={`relative overflow-hidden bg-[#F3ECE0] flex flex-col items-start justify-end p-6 border border-[#E6DCCB] ${className}`}
+        className={`relative overflow-hidden bg-[#EAEFE9] flex flex-col items-start justify-end p-6 border border-[#D4DDD4] ${className}`}
         role="img"
         aria-label={alt}
       >
@@ -35,10 +35,10 @@ export function EditorialImage({
           }}
         />
         <div className="relative z-10 space-y-1.5">
-          <Award className="w-5 h-5 text-[#9A3412]" aria-hidden="true" />
-          <p className="font-editorial text-xl leading-snug text-[#1F1915]">{fallbackTitle}</p>
+          <Award className="w-5 h-5 text-[#14532D]" aria-hidden="true" />
+          <p className="font-editorial text-xl leading-snug text-[#14261E]">{fallbackTitle}</p>
           {fallbackSubtitle ? (
-            <p className="text-xs text-[#76665A]">{fallbackSubtitle}</p>
+            <p className="text-xs text-[#5D6B63]">{fallbackSubtitle}</p>
           ) : null}
         </div>
       </div>
@@ -46,7 +46,7 @@ export function EditorialImage({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#EFE6D8] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#E3EAE3] ${className}`}>
       <img
         src={src}
         alt={alt}
