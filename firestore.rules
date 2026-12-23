@@ -1,0 +1,379 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidShortArray(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['ownerId', 'role', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'role', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.role in ['athlete', 'academy', 'scout']
+        && isValidString(data.displayName, 1, 120)
+        && isOptionalString(data, 'email', 200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAthlete(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'age', 'isMinor', 'guardianApproved',
+          'state', 'city', 'district', 'sport', 'experience',
+          'visibility', 'isSample', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'age', 'ageGroup', 'position', 'interests',
+          'contactPreference', 'isMinor', 'guardianApproved', 'guardianName',
+          'state', 'city', 'district', 'sport', 'experience', 'achievements',
+          'personalBests', 'photoUrl', 'certificateUrls', 'visibility', 'bio',
+          'isSample', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidString(data.name, 2, 120)
+        && data.age is number && data.age >= 8 && data.age <= 60
+        && (!('ageGroup' in data) || data.ageGroup in ['Under-14', 'Under-17', 'Under-19', 'Senior'])
+        && isOptionalString(data, 'position', 80)
+        && isOptionalString(data, 'interests', 300)
+        && isOptionalString(data, 'contactPreference', 120)
+        && data.isMinor is bool
+        && data.isMinor == (data.age < 18)
+        && data.guardianApproved is bool
+        && isOptionalString(data, 'guardianName', 120)
+        && isValidString(data.state, 2, 80)
+        && isValidString(data.city, 2, 80)
+        && isValidString(data.district, 2, 80)
+        && isValidString(data.sport, 2, 60)
+        && isValidString(data.experience, 2, 600)
+        && isOptionalString(data, 'achievements', 1200)
+        && isOptionalString(data, 'personalBests', 500)
+        && isOptionalString(data, 'photoUrl', 1000)
+        && (!('certificateUrls' in data) || isValidShortArray(data.certificateUrls, 10))
+        && data.visibility in ['public', 'private']
+        && isOptionalString(data, 'bio', 600)
+        && data.isSample is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAcademy(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'state', 'city', 'district',
+          'sports', 'coachingInfo', 'isSample', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'state', 'city', 'district', 'address',
+          'sports', 'coachingInfo', 'description', 'contactEmail',
+          'contactPhone', 'facilities', 'imageUrl', 'feeModel',
+          'isSample', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidString(data.name, 2, 160)
+        && isValidString(data.state, 2, 80)
+        && isValidString(data.city, 2, 80)
+        && isValidString(data.district, 2, 80)
+        && isOptionalString(data, 'address', 300)
+        && data.sports is list && data.sports.size() >= 1 && data.sports.size() <= 10 && data.sports[0] is string
+        && isValidString(data.coachingInfo, 10, 1000)
+        && isOptionalString(data, 'description', 1200)
+        && isOptionalString(data, 'contactEmail', 200)
+        && isOptionalString(data, 'contactPhone', 40)
+        && isOptionalString(data, 'facilities', 500)
+        && isOptionalString(data, 'imageUrl', 1000)
+        && isOptionalString(data, 'feeModel', 120)
+        && data.isSample is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrial(data) {
+      return data.keys().hasAll([
+          'academyId', 'academyName', 'ownerId', 'title', 'sport',
+          'state', 'city', 'trialDate', 'registrationDeadline',
+          'eligibility', 'requiredDocuments', 'status', 'isSample',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'academyId', 'academyName', 'ownerId', 'posterRole', 'opportunityType',
+          'title', 'sport', 'state', 'city', 'venue', 'trialDate',
+          'registrationDeadline', 'eligibility', 'requiredDocuments',
+          'description', 'status', 'isSample', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.academyId)
+        && isValidString(data.academyName, 2, 160)
+        && isValidId(data.ownerId)
+        && (!('posterRole' in data) || data.posterRole in ['academy', 'scout'])
+        && (!('opportunityType' in data) || data.opportunityType in ['Trial', 'Scholarship', 'Admission', 'Programme'])
+        && isValidString(data.title, 3, 160)
+        && isValidString(data.sport, 2, 60)
+        && isValidString(data.state, 2, 80)
+        && isValidString(data.city, 2, 80)
+        && isOptionalString(data, 'venue', 240)
+        && isValidString(data.trialDate, 4, 40)
+        && isValidString(data.registrationDeadline, 4, 40)
+        && isValidString(data.eligibility, 3, 400)
+        && isValidString(data.requiredDocuments, 3, 400)
+        && isOptionalString(data, 'description', 1000)
+        && data.status in ['Open', 'Closed']
+        && data.isSample is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApplication(data) {
+      return data.keys().hasAll([
+          'trialId', 'trialTitle', 'academyId', 'academyName', 'academyOwnerId',
+          'athleteId', 'athleteOwnerId', 'athleteName', 'athleteCity',
+          'athleteState', 'sport', 'guardianApproved', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'trialId', 'trialTitle', 'academyId', 'academyName', 'academyOwnerId',
+          'athleteId', 'athleteOwnerId', 'athleteName', 'athleteCity',
+          'athleteState', 'sport', 'position', 'experience', 'personalBest', 'note',
+          'guardianApproved', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.trialId)
+        && isValidString(data.trialTitle, 2, 160)
+        && isValidId(data.academyId)
+        && isValidString(data.academyName, 2, 160)
+        && isValidId(data.academyOwnerId)
+        && isValidId(data.athleteId)
+        && isValidId(data.athleteOwnerId)
+        && isValidString(data.athleteName, 2, 120)
+        && isValidString(data.athleteCity, 2, 80)
+        && isValidString(data.athleteState, 2, 80)
+        && isValidString(data.sport, 2, 60)
+        && isOptionalString(data, 'position', 80)
+        && isOptionalString(data, 'experience', 600)
+        && isOptionalString(data, 'personalBest', 300)
+        && isOptionalString(data, 'note', 600)
+        && data.guardianApproved is bool
+        && data.status in ['Applied', 'Under Review', 'Shortlisted', 'Not Selected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedItem(data) {
+      return data.keys().hasAll(['ownerId', 'itemType', 'itemId', 'itemTitle', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'itemType', 'itemId', 'itemTitle', 'itemSubtitle', 'itemSport', 'stage', 'notes', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.itemType in ['academy', 'athlete']
+        && isValidId(data.itemId)
+        && isValidString(data.itemTitle, 1, 160)
+        && isOptionalString(data, 'itemSubtitle', 160)
+        && isOptionalString(data, 'itemSport', 80)
+        && (!('stage' in data) || data.stage in ['Shortlisted', 'Contacted', 'Invited to Trial', 'Selected'])
+        && isOptionalString(data, 'notes', 500)
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Private User Accounts (strict PII isolation)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow create: if isVerified() && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserAccount(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 2. Athletes (public profiles only when visibility == 'public'; private profiles owner-only)
+    match /athletes/{athleteId} {
+      allow get: if isValidId(athleteId) && (
+        existing().visibility == 'public'
+        || (isSignedIn() && existing().ownerId == request.auth.uid)
+      );
+      allow list: if resource.data.visibility == 'public'
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isVerified() && isValidId(athleteId)
+        && isValidAthlete(incoming())
+        && incoming().ownerId == request.auth.uid
+        && (!incoming().isMinor || incoming().guardianApproved == true)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(athleteId)
+        && isValidAthlete(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (!incoming().isMinor || incoming().guardianApproved == true)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'age', 'ageGroup', 'position', 'interests', 'contactPreference',
+          'isMinor', 'guardianApproved', 'guardianName', 'state', 'city', 'district',
+          'sport', 'experience', 'achievements', 'personalBests', 'photoUrl',
+          'certificateUrls', 'visibility', 'bio', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(athleteId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 3. Academies (public directory; mutations owner-only)
+    match /academies/{academyId} {
+      allow get: if isValidId(academyId);
+      allow list: if resource.data.name is string;
+      allow create: if isVerified() && isValidId(academyId)
+        && isValidAcademy(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(academyId)
+        && isValidAcademy(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'state', 'city', 'district', 'address', 'sports',
+          'coachingInfo', 'description', 'contactEmail', 'contactPhone',
+          'facilities', 'imageUrl', 'feeModel', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(academyId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 4. Sports Opportunities (academies create for owned academy; scouts can post scout-verified opportunities)
+    match /trials/{trialId} {
+      allow get: if isValidId(trialId);
+      allow list: if resource.data.status in ['Open', 'Closed'];
+      allow create: if isVerified() && isValidId(trialId)
+        && isValidTrial(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (exists(/databases/$(database)/documents/academies/$(incoming().academyId))
+            && get(/databases/$(database)/documents/academies/$(incoming().academyId)).data.ownerId == request.auth.uid)
+          || (incoming().posterRole == 'scout'
+            && incoming().academyId == 'scout_listing'
+            && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'scout')
+        );
+      allow update: if isVerified() && isValidId(trialId)
+        && isValidTrial(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().academyId == existing().academyId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'opportunityType', 'sport', 'state', 'city', 'venue',
+          'trialDate', 'registrationDeadline', 'eligibility', 'requiredDocuments',
+          'description', 'status', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(trialId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 5. Opportunity Applications (strictly visible to applicant and opportunity owner)
+    match /applications/{applicationId} {
+      allow get: if isSignedIn() && isValidId(applicationId) && (
+        existing().athleteOwnerId == request.auth.uid
+        || existing().academyOwnerId == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        resource.data.athleteOwnerId == request.auth.uid
+        || resource.data.academyOwnerId == request.auth.uid
+      );
+      allow create: if isVerified() && isValidId(applicationId)
+        && isValidApplication(incoming())
+        && incoming().athleteOwnerId == request.auth.uid
+        && incoming().status == 'Applied'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/trials/$(incoming().trialId))
+        && get(/databases/$(database)/documents/trials/$(incoming().trialId)).data.ownerId == incoming().academyOwnerId
+        && get(/databases/$(database)/documents/trials/$(incoming().trialId)).data.academyId == incoming().academyId;
+      allow update: if isVerified() && isValidId(applicationId)
+        && isValidApplication(incoming())
+        && existing().status != 'Not Selected'
+        && incoming().trialId == existing().trialId
+        && incoming().academyId == existing().academyId
+        && incoming().academyOwnerId == existing().academyOwnerId
+        && incoming().athleteId == existing().athleteId
+        && incoming().athleteOwnerId == existing().athleteOwnerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Opportunity owner (academy or scout) updates application review status
+          (existing().academyOwnerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && incoming().status in ['Applied', 'Under Review', 'Shortlisted', 'Not Selected'])
+          // Action: Athlete updates their application note while still Applied
+          || (existing().athleteOwnerId == request.auth.uid
+            && existing().status == 'Applied'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['note', 'experience', 'personalBest', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(applicationId)
+        && existing().athleteOwnerId == request.auth.uid
+        && existing().status == 'Applied';
+    }
+
+    // 6. Saved Items / Shortlist (strictly owner-scoped bookmarks for athletes, scouts & academies)
+    match /savedItems/{savedId} {
+      allow get: if isSignedIn() && isValidId(savedId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(savedId)
+        && isValidSavedItem(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isVerified() && isValidId(savedId)
+        && isValidSavedItem(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().itemType == existing().itemType
+        && incoming().itemId == existing().itemId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'notes', 'updatedAt']);
+      allow delete: if isVerified() && isValidId(savedId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

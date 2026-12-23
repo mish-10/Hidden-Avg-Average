@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "User Account",
+      "description": "Private authenticated user account and role settings (PII isolated to owner).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["athlete", "academy", "scout"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "role", "displayName", "createdAt", "updatedAt"]
+    },
+    "AthleteProfile": {
+      "title": "Athlete Profile",
+      "description": "Grassroots athlete public/searchable sports profile without raw contact PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "age": { "type": "number" },
+        "ageGroup": { "type": "string", "enum": ["Under-14", "Under-17", "Under-19", "Senior"] },
+        "position": { "type": "string", "maxLength": 80 },
+        "interests": { "type": "string", "maxLength": 300 },
+        "contactPreference": { "type": "string", "maxLength": 120 },
+        "isMinor": { "type": "boolean" },
+        "guardianApproved": { "type": "boolean" },
+        "guardianName": { "type": "string", "maxLength": 120 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sport": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "experience": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "achievements": { "type": "string", "maxLength": 1200 },
+        "personalBests": { "type": "string", "maxLength": 500 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "certificateUrls": { "type": "array" },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "bio": { "type": "string", "maxLength": 600 },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "age", "isMinor", "guardianApproved", "state", "city", "district", "sport", "experience", "visibility", "isSample", "createdAt", "updatedAt"]
+    },
+    "Academy": {
+      "title": "Sports Academy",
+      "description": "Grassroots or regional Indian sports academy directory listing.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 300 },
+        "sports": { "type": "array" },
+        "coachingInfo": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "contactEmail": { "type": "string", "maxLength": 200 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "facilities": { "type": "string", "maxLength": 500 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "feeModel": { "type": "string", "maxLength": 120 },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "state", "city", "district", "sports", "coachingInfo", "isSample", "createdAt", "updatedAt"]
+    },
+    "Trial": {
+      "title": "Sports Opportunity",
+      "description": "Trial, scholarship, academy admission, or sports programme published by an academy or scout.",
+      "type": "object",
+      "properties": {
+        "academyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "academyName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "posterRole": { "type": "string", "enum": ["academy", "scout"] },
+        "opportunityType": { "type": "string", "enum": ["Trial", "Scholarship", "Admission", "Programme"] },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "sport": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "venue": { "type": "string", "maxLength": 240 },
+        "trialDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "registrationDeadline": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "eligibility": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "requiredDocuments": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Open", "Closed"] },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["academyId", "academyName", "ownerId", "title", "sport", "state", "city", "trialDate", "registrationDeadline", "eligibility", "requiredDocuments", "status", "isSample", "createdAt", "updatedAt"]
+    },
+    "TrialApplication": {
+      "title": "Opportunity Application",
+      "description": "An athlete application to a sports opportunity, readable only by the athlete and opportunity owner.",
+      "type": "object",
+      "properties": {
+        "trialId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trialTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "academyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "academyName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "academyOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "athleteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "athleteOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "athleteName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "athleteCity": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "athleteState": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sport": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "position": { "type": "string", "maxLength": 80 },
+        "experience": { "type": "string", "maxLength": 600 },
+        "personalBest": { "type": "string", "maxLength": 300 },
+        "note": { "type": "string", "maxLength": 600 },
+        "guardianApproved": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Applied", "Under Review", "Shortlisted", "Not Selected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["trialId", "trialTitle", "academyId", "academyName", "academyOwnerId", "athleteId", "athleteOwnerId", "athleteName", "athleteCity", "athleteState", "sport", "guardianApproved", "status", "createdAt", "updatedAt"]
+    },
+    "SavedItem": {
+      "title": "Saved Item",
+      "description": "Bookmarked academy or shortlisted athlete candidate owned by a single user, with optional stage and recruiter notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemType": { "type": "string", "enum": ["academy", "athlete"] },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "itemSubtitle": { "type": "string", "maxLength": 160 },
+        "itemSport": { "type": "string", "maxLength": 80 },
+        "stage": { "type": "string", "enum": ["Shortlisted", "Contacted", "Invited to Trial", "Selected"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "itemType", "itemId", "itemTitle", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account records storing role and display metadata."
+    },
+    "/athletes/{athleteId}": {
+      "schema": { "$ref": "#/entities/AthleteProfile" },
+      "description": "Grassroots athlete sports profiles with visibility controls."
+    },
+    "/academies/{academyId}": {
+      "schema": { "$ref": "#/entities/Academy" },
+      "description": "Searchable grassroots sports academy directory."
+    },
+    "/trials/{trialId}": {
+      "schema": { "$ref": "#/entities/Trial" },
+      "description": "Published trial, scholarship, admission, and programme opportunities."
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/TrialApplication" },
+      "description": "Private opportunity applications accessible to applicant and recruiter/academy owner."
+    },
+    "/savedItems/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedItem" },
+      "description": "User bookmarks for academies and scout-shortlisted athlete profiles."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "KHELSETU",
+  "description": "Connecting India's grassroots sports community. Discover local academies, open sports trials, emerging athletes, and AI-guided academy matching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
