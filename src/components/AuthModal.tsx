@@ -15,6 +15,7 @@ interface AuthModalProps {
     password: string,
   ) => Promise<void>;
   onPasswordReset: (email: string) => Promise<void>;
+  onEnterDemo?: (role: UserRole) => void;
   errorMessage?: string | null;
   noticeMessage?: string | null;
   onClearMessages?: () => void;
@@ -62,6 +63,7 @@ export function AuthModal({
   onEmailSignIn,
   onEmailSignUp,
   onPasswordReset,
+  onEnterDemo,
   errorMessage,
   noticeMessage,
   onClearMessages,
@@ -314,9 +316,41 @@ export function AuthModal({
           >
             {loading ? 'Signing in...' : `Continue with Google as ${selectedRoleLabel}`}
           </button>
+
+          {onEnterDemo ? (
+            <div className="pt-2 border-t border-[#D4DDD4] space-y-2">
+              <div className="space-y-0.5 text-center">
+                <p className="text-[11px] font-semibold tracking-wider uppercase text-[#14532D]">
+                  Instant Demo Preview (No Login Needed)
+                </p>
+                <p className="text-[11px] text-[#5D6B63]">
+                  Explores a local browser sandbox with pre-filled sample data — does not sync to Firebase.
+                </p>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { role: 'athlete', label: 'Demo Athlete' },
+                    { role: 'academy', label: 'Demo Academy' },
+                    { role: 'scout', label: 'Demo Scout' },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.role}
+                    type="button"
+                    onClick={() => onEnterDemo(item.role)}
+                    className="py-2 px-2 text-xs font-semibold bg-[#ECFDF3] hover:bg-[#D1FAE5] border border-[#B7E4C7] text-[#14532D] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           <p className="text-[11px] text-[#5D6B63] leading-relaxed text-center">
-            Email/Password accounts must verify their email link before saving records to Firestore.
-            Athletes under 18 require guardian approval for public profiles.
+            Real Email/Password accounts require enabling the provider in Firebase Console and
+            verifying the email link before writing to Firestore.
           </p>
         </div>
       </div>

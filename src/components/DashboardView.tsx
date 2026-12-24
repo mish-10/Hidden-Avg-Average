@@ -62,6 +62,7 @@ interface DashboardViewProps {
   verificationBusy?: boolean;
   onResendVerification?: () => Promise<void>;
   onRefreshVerification?: () => Promise<void>;
+  isDemoMode?: boolean;
   allAthletes: AthleteProfile[];
   allAcademies: Academy[];
   myAthleteProfile: AthleteProfile | null;
@@ -169,6 +170,7 @@ export function DashboardView({
   verificationBusy = false,
   onResendVerification,
   onRefreshVerification,
+  isDemoMode = false,
   allAthletes,
   allAcademies,
   myAthleteProfile,
@@ -917,7 +919,7 @@ export function DashboardView({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#37443D] hover:text-[#991B1B] hover:bg-[#FEF2F2] rounded-lg cursor-pointer whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-            Sign Out
+            {isDemoMode ? 'Exit Demo' : 'Sign Out'}
           </button>
         </div>
       </div>
@@ -960,7 +962,29 @@ export function DashboardView({
         </div>
       </div>
 
-      {!emailVerified ? (
+      {isDemoMode ? (
+        <div className="p-4 rounded-xl bg-[#FFFBEB] border border-[#F59E0B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <p className="text-sm font-semibold text-[#78350F]">
+              Demo Preview Mode — Local Browser Sandbox
+            </p>
+            <p className="text-xs text-[#92400E] leading-relaxed">
+              You are exploring with sample credentials ({userEmail}). Edits, added players,
+              progress logs, applications, and shortlists are saved locally in this browser and are
+              not written to Firebase.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="px-3.5 py-2 text-xs font-semibold bg-white border border-[#F59E0B] hover:bg-[#FEF3C7] text-[#78350F] rounded-lg cursor-pointer whitespace-nowrap shrink-0"
+          >
+            Exit Demo Mode
+          </button>
+        </div>
+      ) : null}
+
+      {!emailVerified && !isDemoMode ? (
         <div className="p-4 sm:p-5 rounded-xl bg-[#FFF7ED] border border-[#F59E0B] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <p className="text-sm font-semibold text-[#0F3F22]">

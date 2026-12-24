@@ -40,6 +40,15 @@ import {
 } from './lib/firebase';
 import { seedSampleCommunityData } from './lib/seedData';
 import {
+  createInitialDemoSession,
+  DEMO_ROLE_META,
+  DEMO_UID,
+  demoSessionToAccount,
+  loadDemoSession,
+  saveDemoSession,
+} from './lib/demoSession';
+import type { DemoSessionData } from './lib/demoSession';
+import {
   GRASSROOTS_STORIES,
   SAMPLE_ACADEMIES,
   SAMPLE_ATHLETES,
@@ -103,8 +112,22 @@ function KhelsetuApp() {
   const [incomingApplications, setIncomingApplications] = useState<TrialApplication[]>([]);
   const [savedItems, setSavedItems] = useState<SavedItem[]>([]);
   const [playerLogs, setPlayerLogs] = useState<PlayerLog[]>([]);
+  const [demoSession, setDemoSession] = useState<DemoSessionData | null>(() => loadDemoSession());
   const [seeding, setSeeding] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  const isDemoMode = Boolean(!user && demoSession);
+
+  useEffect(() => {
+    saveDemoSession(demoSession);
+  }, [demoSession]);
+
+  const updateDemoSession = useCallback(
+    (updater: (prev: DemoSessionData) => DemoSessionData) => {
+      setDemoSession((prev) => (prev ? updater(prev) : prev));
+    },
+    [],
+  );
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -117,44 +140,71 @@ function KhelsetuApp() {
   );
 
   // Merge live Firestore data with clearly-labeled Demo Data records
-  // so visitors always see a rich recruitment directory immediately.
+  // (plus any active local Demo Preview records) so visitors always see a rich directory.
   const allAcademies = useMemo(() => {
-    const names = new Set(firestoreAcademies.map((a) => `${a.name}|${a.city}`.toLowerCase()));
+    const base = isDemoMode && demoSession ? [...demoSession.academies, ...firestoreAcademies] : firestoreAcademies;
+    const names = new Set(base.map((a) => `${a.name}|${a.city}`.toLowerCase()));
     const remainingSamples = SAMPLE_ACADEMIES.filter(
       (s) => !names.has(`${s.name}|${s.city}`.toLowerCase()),
     );
-    return [...firestoreAcademies, ...remainingSamples];
-  }, [firestoreAcademies]);
+    return [...base, ...remainingSamples];
+  }, [demoSession, firestoreAcademies, isDemoMode]);
 
   const allTrials = useMemo(() => {
-    const titles = new Set(firestoreTrials.map((t) => `${t.title}|${t.city}`.toLowerCase()));
+    const base = isDemoMode && demoSession ? [...demoSession.trials, ...firestoreTrials] : firestoreTrials;
+    const titles = new Set(base.map((t) => `${t.title}|${t.city}`.toLowerCase()));
     const remainingSamples = SAMPLE_TRIALS.filter(
       (s) => !titles.has(`${s.title}|${s.city}`.toLowerCase()),
     );
-    return [...firestoreTrials, ...remainingSamples];
-  }, [firestoreTrials]);
+    return [...base, ...remainingSamples];
+  }, [demoSession, firestoreTrials, isDemoMode]);
 
   const allAthletes = useMemo(() => {
-    const names = new Set(firestoreAthletes.map((a) => `${a.name}|${a.city}`.toLowerCase()));
+    const demoPlayers = isDemoMode && demoSession ? demoSession.managedPlayers : [];
+    const base = [...demoPlayers, ...firestoreAthletes];
+    const names = new Set(base.map((a) => `${a.name}|${a.city}`.toLowerCase()));
     const remainingSamples = SAMPLE_ATHLETES.filter(
       (s) => !names.has(`${s.name}|${s.city}`.toLowerCase()),
     );
-    return [...firestoreAthletes, ...remainingSamples];
-  }, [firestoreAthletes]);
+    return [...base, ...remainingSamples];
+  }, [demoSession, firestoreAthletes, isDemoMode]);
+
+  const effectiveAccount: UserAccount | null = useMemo(() => {
+    if (isDemoMode && demoSession) return demoSessionToAccount(demoSession);
+    return userAccount;
+  }, [demoSession, isDemoMode, userAccount]);
+
+  const effectiveMyAthleteProfile =
+    isDemoMode && demoSession ? demoSession.athleteProfile : myAthleteProfile;
+  const effectiveMyOwnedAthletes =
+    isDemoMode && demoSession ? demoSession.managedPlayers : myOwnedAthletes;
+  const effectiveMyApplications =
+    isDemoMode && demoSession ? demoSession.myApplications : myApplications;
+  const effectiveIncomingApplications =
+    isDemoMode && demoSession ? demoSession.incomingApplications : incomingApplications;
+  const effectiveSavedItems =
+    isDemoMode && demoSession ? demoSession.savedItems : savedItems;
+  const effectivePlayerLogs =
+    isDemoMode && demoSession ? demoSession.playerLogs : playerLogs;
+
+  const effectiveTrialIds = useMemo(() => {
+    if (isDemoMode) return new Set(allTrials.map((t) => t.id));
+    return firestoreTrialIds;
+  }, [allTrials, firestoreTrialIds, isDemoMode]);
 
   const savedAcademyIds = useMemo(
-    () => new Set(savedItems.filter((s) => s.itemType === 'academy').map((s) => s.itemId)),
-    [savedItems],
+    () => new Set(effectiveSavedItems.filter((s) => s.itemType === 'academy').map((s) => s.itemId)),
+    [effectiveSavedItems],
   );
 
   const savedAthleteIds = useMemo(
-    () => new Set(savedItems.filter((s) => s.itemType === 'athlete').map((s) => s.itemId)),
-    [savedItems],
+    () => new Set(effectiveSavedItems.filter((s) => s.itemType === 'athlete').map((s) => s.itemId)),
+    [effectiveSavedItems],
   );
 
   const appliedTrialIds = useMemo(
-    () => new Set(myApplications.map((a) => a.trialId)),
-    [myApplications],
+    () => new Set(effectiveMyApplications.map((a) => a.trialId)),
+    [effectiveMyApplications],
   );
 
   const loadPublicData = useCallback(async () => {
@@ -438,12 +488,24 @@ function KhelsetuApp() {
     return true;
   };
 
+  const handleEnterDemo = (role: UserRole) => {
+    const session = createInitialDemoSession(role);
+    setDemoSession(session);
+    setAuthModalOpen(false);
+    setAuthError(null);
+    setAuthNotice(null);
+    setCurrentView('dashboard');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast(`Entered Demo Preview as ${DEMO_ROLE_META[role].label} (saved locally).`);
+  };
+
   const handleGoogleSignIn = async (role: UserRole) => {
     setAuthLoading(true);
     setAuthError(null);
     setAuthNotice(null);
     try {
       const cred = await signInWithPopup(auth, googleProvider);
+      setDemoSession(null);
       await persistUserRoleAfterAuth(cred.user, role);
       await Promise.all([loadUserData(cred.user.uid), loadPublicData()]);
       setAuthModalOpen(false);
@@ -463,6 +525,7 @@ function KhelsetuApp() {
     setAuthNotice(null);
     try {
       const cred = await signInWithEmailAndPassword(auth, email, password);
+      setDemoSession(null);
       const synced = await persistUserRoleAfterAuth(cred.user, role);
       await Promise.all([loadUserData(cred.user.uid), loadPublicData()]);
       setAuthModalOpen(false);
@@ -502,6 +565,7 @@ function KhelsetuApp() {
         console.warn('Could not send verification email:', verErr);
       }
       await persistUserRoleAfterAuth(cred.user, role, fullName);
+      setDemoSession(null);
       setAuthModalOpen(false);
       setCurrentView('dashboard');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -575,6 +639,17 @@ function KhelsetuApp() {
   };
 
   const handleSwitchRole = async (role: UserRole) => {
+    if (isDemoMode && demoSession) {
+      const meta = DEMO_ROLE_META[role];
+      updateDemoSession((prev) => ({
+        ...prev,
+        role,
+        displayName: meta.displayName,
+        email: meta.email,
+      }));
+      showToast(`Switched Demo Preview to ${roleToastLabel(role)}.`);
+      return;
+    }
     if (!user) return;
     if (!user.emailVerified) {
       const displayName = userAccount?.displayName || user.displayName || 'Khelsetu Member';
@@ -623,6 +698,12 @@ function KhelsetuApp() {
   };
 
   const handleSignOut = async () => {
+    if (isDemoMode) {
+      setDemoSession(null);
+      setCurrentView('home');
+      showToast('Exited Demo Preview Mode.');
+      return;
+    }
     await signOut(auth);
     setCurrentView('home');
     showToast('Signed out.');
@@ -631,6 +712,16 @@ function KhelsetuApp() {
   const handleSaveAthleteProfile = async (
     data: Omit<AthleteProfile, 'id' | 'ownerId' | 'isSample' | 'createdAt' | 'updatedAt'>,
   ) => {
+    if (isDemoMode) {
+      updateDemoSession((prev) => {
+        const id = prev.athleteProfile?.id || 'demo_ath_self';
+        const updated: AthleteProfile = { id, ownerId: DEMO_UID, ...data, isSample: true };
+        const others = prev.managedPlayers.filter((p) => p.id !== id);
+        return { ...prev, athleteProfile: updated, managedPlayers: [updated, ...others] };
+      });
+      showToast('Athlete profile updated locally (Demo Mode).');
+      return;
+    }
     if (!user) throw new Error('Please sign in first.');
     const existingOwn =
       myAthleteProfile && !myAthleteProfile.isSample ? myAthleteProfile : null;
@@ -662,6 +753,18 @@ function KhelsetuApp() {
     data: Omit<AthleteProfile, 'id' | 'ownerId' | 'isSample' | 'createdAt' | 'updatedAt'>,
     existingId?: string,
   ) => {
+    if (isDemoMode) {
+      const playerId = existingId || `demo_ply_${Date.now()}`;
+      const record: AthleteProfile = { id: playerId, ownerId: DEMO_UID, ...data, isSample: true };
+      updateDemoSession((prev) => ({
+        ...prev,
+        managedPlayers: existingId
+          ? prev.managedPlayers.map((p) => (p.id === existingId ? record : p))
+          : [record, ...prev.managedPlayers],
+      }));
+      showToast(existingId ? 'Player updated locally (Demo).' : 'Player added locally (Demo).');
+      return;
+    }
     if (!user) throw new Error('Please sign in first.');
     const playerId =
       existingId || `ply_${Date.now()}_${sanitizeIdSegment(user.uid).slice(0, 8)}`;
@@ -689,6 +792,15 @@ function KhelsetuApp() {
   };
 
   const handleDeleteManagedPlayer = async (athleteId: string) => {
+    if (isDemoMode) {
+      updateDemoSession((prev) => ({
+        ...prev,
+        managedPlayers: prev.managedPlayers.filter((p) => p.id !== athleteId),
+        athleteProfile: prev.athleteProfile?.id === athleteId ? null : prev.athleteProfile,
+      }));
+      showToast('Player removed locally (Demo).');
+      return;
+    }
     if (!user) return;
     const path = `athletes/${athleteId}`;
     try {
@@ -711,6 +823,16 @@ function KhelsetuApp() {
     recordedDate: string;
     notes: string;
   }) => {
+    if (isDemoMode) {
+      const log: PlayerLog = {
+        id: `demo_log_${Date.now()}`,
+        ownerId: DEMO_UID,
+        ...payload,
+      };
+      updateDemoSession((prev) => ({ ...prev, playerLogs: [...prev.playerLogs, log] }));
+      showToast('Progress log saved locally (Demo).');
+      return;
+    }
     if (!user) throw new Error('Please sign in first.');
     const logId = `log_${Date.now()}_${sanitizeIdSegment(user.uid).slice(0, 8)}`;
     const path = `playerLogs/${logId}`;
@@ -736,6 +858,14 @@ function KhelsetuApp() {
   };
 
   const handleDeletePlayerLog = async (logId: string) => {
+    if (isDemoMode) {
+      updateDemoSession((prev) => ({
+        ...prev,
+        playerLogs: prev.playerLogs.filter((l) => l.id !== logId),
+      }));
+      showToast('Progress entry deleted locally (Demo).');
+      return;
+    }
     if (!user) return;
     const path = `playerLogs/${logId}`;
     try {
@@ -752,6 +882,18 @@ function KhelsetuApp() {
     data: Omit<Academy, 'id' | 'ownerId' | 'isSample' | 'createdAt' | 'updatedAt'>,
     existingId?: string,
   ) => {
+    if (isDemoMode) {
+      const acadId = existingId || `demo_acad_${Date.now()}`;
+      const record: Academy = { id: acadId, ownerId: DEMO_UID, ...data, isSample: true };
+      updateDemoSession((prev) => ({
+        ...prev,
+        academies: existingId
+          ? prev.academies.map((a) => (a.id === existingId ? record : a))
+          : [record, ...prev.academies],
+      }));
+      showToast(existingId ? 'Academy updated locally (Demo).' : 'Academy published locally (Demo).');
+      return;
+    }
     if (!user) throw new Error('Please sign in first.');
     const acadId =
       existingId || `acad_${Date.now()}_${sanitizeIdSegment(user.uid).slice(0, 8)}`;
@@ -793,6 +935,18 @@ function KhelsetuApp() {
     requiredDocuments: string;
     description: string;
   }) => {
+    if (isDemoMode) {
+      const trial: Trial = {
+        id: `demo_trial_${Date.now()}`,
+        ...payload,
+        ownerId: DEMO_UID,
+        status: 'Open',
+        isSample: true,
+      };
+      updateDemoSession((prev) => ({ ...prev, trials: [trial, ...prev.trials] }));
+      showToast('Opportunity published locally (Demo).');
+      return;
+    }
     if (!user) throw new Error('Please sign in first.');
     const trialId = `trial_${Date.now()}_${sanitizeIdSegment(user.uid).slice(0, 8)}`;
     const path = `trials/${trialId}`;
@@ -820,6 +974,38 @@ function KhelsetuApp() {
       guardianApproved: boolean;
     },
   ) => {
+    if (isDemoMode && demoSession) {
+      if (!demoSession.athleteProfile) {
+        throw new Error('Create your athlete profile in the Dashboard before applying.');
+      }
+      const ath = demoSession.athleteProfile;
+      const app: TrialApplication = {
+        id: `demo_app_${trial.id}_${Date.now()}`,
+        trialId: trial.id,
+        trialTitle: trial.title,
+        academyId: trial.academyId,
+        academyName: trial.academyName,
+        academyOwnerId: trial.ownerId,
+        athleteId: ath.id,
+        athleteOwnerId: DEMO_UID,
+        athleteName: ath.name,
+        athleteCity: ath.city,
+        athleteState: ath.state,
+        sport: trial.sport,
+        position: ath.position || '',
+        experience: payload.experience,
+        personalBest: payload.personalBest,
+        note: payload.note,
+        guardianApproved: payload.guardianApproved,
+        status: 'Applied',
+      };
+      updateDemoSession((prev) => ({
+        ...prev,
+        myApplications: [app, ...prev.myApplications.filter((a) => a.trialId !== trial.id)],
+      }));
+      showToast('Application submitted locally (Demo).');
+      return;
+    }
     if (!user) {
       handleOpenAuth('athlete');
       return;
@@ -867,6 +1053,16 @@ function KhelsetuApp() {
     applicationId: string,
     status: ApplicationStatus,
   ) => {
+    if (isDemoMode) {
+      updateDemoSession((prev) => ({
+        ...prev,
+        incomingApplications: prev.incomingApplications.map((a) =>
+          a.id === applicationId ? { ...a, status } : a,
+        ),
+      }));
+      showToast(`Application updated to ${status} (Demo).`);
+      return;
+    }
     if (!user) return;
     const path = `applications/${applicationId}`;
     try {
@@ -883,6 +1079,14 @@ function KhelsetuApp() {
   };
 
   const handleWithdrawApplication = async (applicationId: string) => {
+    if (isDemoMode) {
+      updateDemoSession((prev) => ({
+        ...prev,
+        myApplications: prev.myApplications.filter((a) => a.id !== applicationId),
+      }));
+      showToast('Application withdrawn locally (Demo).');
+      return;
+    }
     if (!user) return;
     const path = `applications/${applicationId}`;
     try {
@@ -899,6 +1103,16 @@ function KhelsetuApp() {
     applicationId: string,
     payload: { note: string; experience: string; personalBest: string },
   ) => {
+    if (isDemoMode) {
+      updateDemoSession((prev) => ({
+        ...prev,
+        myApplications: prev.myApplications.map((a) =>
+          a.id === applicationId ? { ...a, ...payload } : a,
+        ),
+      }));
+      showToast('Application updated locally (Demo).');
+      return;
+    }
     if (!user) return;
     const path = `applications/${applicationId}`;
     try {
@@ -915,6 +1129,14 @@ function KhelsetuApp() {
   };
 
   const handleToggleOpportunityStatus = async (trialId: string, nextStatus: TrialStatus) => {
+    if (isDemoMode) {
+      updateDemoSession((prev) => ({
+        ...prev,
+        trials: prev.trials.map((t) => (t.id === trialId ? { ...t, status: nextStatus } : t)),
+      }));
+      showToast(`Opportunity marked as ${nextStatus} (Demo).`);
+      return;
+    }
     if (!user) return;
     const path = `trials/${trialId}`;
     try {
@@ -931,6 +1153,14 @@ function KhelsetuApp() {
   };
 
   const handleDeleteOpportunity = async (trialId: string) => {
+    if (isDemoMode) {
+      updateDemoSession((prev) => ({
+        ...prev,
+        trials: prev.trials.filter((t) => t.id !== trialId),
+      }));
+      showToast('Opportunity deleted locally (Demo).');
+      return;
+    }
     if (!user) return;
     const path = `trials/${trialId}`;
     try {
@@ -951,6 +1181,34 @@ function KhelsetuApp() {
     itemSport: string,
     initialNotes?: string,
   ) => {
+    if (isDemoMode) {
+      const existing = effectiveSavedItems.find(
+        (s) => s.itemType === itemType && s.itemId === itemId,
+      );
+      if (existing) {
+        updateDemoSession((prev) => ({
+          ...prev,
+          savedItems: prev.savedItems.filter((s) => s.id !== existing.id),
+        }));
+        showToast('Removed from saved list / shortlist (Demo).');
+      } else {
+        const record: SavedItem = {
+          id: `demo_saved_${itemType}_${itemId}_${Date.now()}`,
+          ownerId: DEMO_UID,
+          itemType,
+          itemId,
+          itemTitle,
+          itemSubtitle,
+          itemSport,
+          ...(itemType === 'athlete' ? { stage: 'Shortlisted', notes: initialNotes || '' } : {}),
+        };
+        updateDemoSession((prev) => ({ ...prev, savedItems: [record, ...prev.savedItems] }));
+        showToast(
+          itemType === 'athlete' ? `Shortlisted ${itemTitle} (Demo).` : `Saved ${itemTitle} (Demo).`,
+        );
+      }
+      return;
+    }
     if (!user) {
       handleOpenAuth(itemType === 'academy' ? 'athlete' : 'scout');
       return;
@@ -988,6 +1246,16 @@ function KhelsetuApp() {
     savedId: string,
     payload: { stage: ShortlistStage; notes: string },
   ) => {
+    if (isDemoMode) {
+      updateDemoSession((prev) => ({
+        ...prev,
+        savedItems: prev.savedItems.map((s) =>
+          s.id === savedId ? { ...s, stage: payload.stage, notes: payload.notes } : s,
+        ),
+      }));
+      showToast(`Candidate updated (${payload.stage}) (Demo).`);
+      return;
+    }
     if (!user) return;
     const path = `savedItems/${savedId}`;
     try {
@@ -1005,6 +1273,38 @@ function KhelsetuApp() {
   };
 
   const handleShortlistFromApplication = async (app: TrialApplication) => {
+    if (isDemoMode) {
+      updateDemoSession((prev) => {
+        const already = prev.savedItems.some(
+          (s) => s.itemType === 'athlete' && s.itemId === app.athleteId,
+        );
+        const nextSaved = already
+          ? prev.savedItems
+          : [
+              {
+                id: `demo_saved_ath_${app.athleteId}_${Date.now()}`,
+                ownerId: DEMO_UID,
+                itemType: 'athlete' as const,
+                itemId: app.athleteId,
+                itemTitle: app.athleteName,
+                itemSubtitle: `${app.athleteCity}, ${app.athleteState}`,
+                itemSport: app.sport,
+                stage: 'Shortlisted' as const,
+                notes: `Shortlisted from application: ${app.trialTitle}`,
+              },
+              ...prev.savedItems,
+            ];
+        return {
+          ...prev,
+          savedItems: nextSaved,
+          incomingApplications: prev.incomingApplications.map((a) =>
+            a.id === app.id && a.status !== 'Not Selected' ? { ...a, status: 'Shortlisted' } : a,
+          ),
+        };
+      });
+      showToast(`${app.athleteName} added to your Shortlist (Demo).`);
+      return;
+    }
     if (!user) return;
     const alreadySaved = savedItems.some(
       (s) => s.itemType === 'athlete' && s.itemId === sanitizeIdSegment(app.athleteId),
@@ -1040,6 +1340,10 @@ function KhelsetuApp() {
   };
 
   const handleSeedSampleData = async () => {
+    if (isDemoMode) {
+      showToast('Demo Preview Mode already includes sample records locally.');
+      return;
+    }
     if (!user) {
       handleOpenAuth('athlete');
       return;
@@ -1060,12 +1364,22 @@ function KhelsetuApp() {
   };
 
   const myAcademies = useMemo(
-    () => (user ? firestoreAcademies.filter((a) => a.ownerId === user.uid) : []),
-    [firestoreAcademies, user],
+    () =>
+      isDemoMode && demoSession
+        ? demoSession.academies
+        : user
+          ? firestoreAcademies.filter((a) => a.ownerId === user.uid)
+          : [],
+    [demoSession, firestoreAcademies, isDemoMode, user],
   );
   const myTrials = useMemo(
-    () => (user ? firestoreTrials.filter((t) => t.ownerId === user.uid) : []),
-    [firestoreTrials, user],
+    () =>
+      isDemoMode && demoSession
+        ? demoSession.trials
+        : user
+          ? firestoreTrials.filter((t) => t.ownerId === user.uid)
+          : [],
+    [demoSession, firestoreTrials, isDemoMode, user],
   );
 
   const navigate = (view: AppView) => {
@@ -1087,8 +1401,8 @@ function KhelsetuApp() {
       <Navbar
         currentView={currentView}
         onNavigate={navigate}
-        userAccount={userAccount}
-        isSignedIn={Boolean(user)}
+        userAccount={effectiveAccount}
+        isSignedIn={Boolean(user || isDemoMode)}
         onOpenAuth={() => handleOpenAuth('athlete')}
       />
 
@@ -1179,10 +1493,10 @@ function KhelsetuApp() {
         {currentView === 'trials' ? (
           <TrialsView
             trials={allTrials}
-            firestoreTrialIds={firestoreTrialIds}
-            applications={myApplications}
-            myAthleteProfile={myAthleteProfile}
-            isSignedIn={Boolean(user)}
+            firestoreTrialIds={effectiveTrialIds}
+            applications={effectiveMyApplications}
+            myAthleteProfile={effectiveMyAthleteProfile}
+            isSignedIn={Boolean(user || isDemoMode)}
             initialTrialToApply={initialTrialToApply}
             onClearInitialTrial={() => setInitialTrialToApply(null)}
             onOpenAuth={() => handleOpenAuth('athlete')}
@@ -1260,27 +1574,28 @@ function KhelsetuApp() {
         ) : null}
 
         {currentView === 'dashboard' ? (
-          authReady && user ? (
+          (authReady && user) || isDemoMode ? (
             <DashboardView
-              userId={user.uid}
-              userEmail={user.email}
-              userAccount={userAccount}
-              accountLoading={accountLoading}
-              emailVerified={emailVerified}
+              userId={user ? user.uid : DEMO_UID}
+              userEmail={user ? user.email : effectiveAccount?.email}
+              userAccount={effectiveAccount}
+              accountLoading={isDemoMode ? false : accountLoading}
+              emailVerified={isDemoMode ? true : emailVerified}
               verificationBusy={verificationBusy}
               onResendVerification={handleResendVerification}
               onRefreshVerification={handleRefreshVerification}
+              isDemoMode={isDemoMode}
               allAthletes={allAthletes}
               allAcademies={allAcademies}
-              myAthleteProfile={myAthleteProfile}
-              myOwnedAthletes={myOwnedAthletes}
-              playerLogs={playerLogs}
+              myAthleteProfile={effectiveMyAthleteProfile}
+              myOwnedAthletes={effectiveMyOwnedAthletes}
+              playerLogs={effectivePlayerLogs}
               myAcademies={myAcademies}
               myTrials={myTrials}
               allOpenTrials={allTrials.filter((t) => t.status === 'Open')}
-              myApplications={myApplications}
-              incomingApplications={incomingApplications}
-              savedItems={savedItems}
+              myApplications={effectiveMyApplications}
+              incomingApplications={effectiveIncomingApplications}
+              savedItems={effectiveSavedItems}
               onSwitchRole={handleSwitchRole}
               onSignOut={handleSignOut}
               onSaveAthleteProfile={handleSaveAthleteProfile}
@@ -1298,6 +1613,15 @@ function KhelsetuApp() {
               onShortlistFromApplication={handleShortlistFromApplication}
               onUpdateShortlistItem={handleUpdateShortlistItem}
               onRemoveSavedItem={async (id) => {
+                if (isDemoMode) {
+                  updateDemoSession((prev) => ({
+                    ...prev,
+                    savedItems: prev.savedItems.filter((s) => s.id !== id),
+                  }));
+                  showToast('Removed record (Demo).');
+                  return;
+                }
+                if (!user) return;
                 try {
                   await deleteDoc(doc(db, 'savedItems', id));
                   await loadUserData(user.uid);
@@ -1365,6 +1689,7 @@ function KhelsetuApp() {
         onEmailSignIn={handleEmailSignIn}
         onEmailSignUp={handleEmailSignUp}
         onPasswordReset={handlePasswordReset}
+        onEnterDemo={handleEnterDemo}
         errorMessage={authError}
         noticeMessage={authNotice}
         onClearMessages={() => {
